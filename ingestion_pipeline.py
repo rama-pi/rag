@@ -86,6 +86,7 @@ def ingest():
         doc_id = None
         status = ''
         total_words = 0
+        total_lines = 0
         total_pages = 0
         total_paras = 0
         total_chunks = 0
@@ -100,7 +101,8 @@ def ingest():
                     'id': None,
                     'name': full_path,
                     'status': 'processing',
-                    'words' : total_words,
+                    'words': total_words,
+                    'lines': total_lines,
                     'pages': total_pages,
                     'paras': total_paras,
                     'chunks': total_chunks,
@@ -123,19 +125,26 @@ def ingest():
                     for page_number in page_numbers:
                         words = doc.parse_words(page=page_number)
                         total_words += len(words)
+                        lines = doc.parse_lines(page=page_number)
+                        total_lines += len(lines)
                         paras = doc.parse_paras(page=page_number)
                         total_paras += len(paras)
                         for para in paras:
                             chunks = doc.chunk(para)
                             chunks = [doc.preprocess(chunk) for chunk in chunks]
+                            #temp
+                            if chunks:
+                                chunks[-1] += " <<<PARA_END>>>"
                             total_chunks += len(chunks)
                             doc.store_and_embed_chunks(doc_id, chunks)
                     result['id'] = doc_id
                     result['status'] = 'ingested'
                     result['words'] = total_words
+                    result['lines'] = total_lines
                     result['pages'] = total_pages
                     result['paras'] =  total_paras
                     result['chunks'] = total_chunks
+                    json.dumps(result)
             except Exception as e:
                 result['status'] = 'ingestion failed'
                 result['error'] = str(e)

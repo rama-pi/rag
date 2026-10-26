@@ -99,19 +99,7 @@ class RecursiveChunker(Chunker, chunker_type='recursive'):
                     chunks[i]= overlap + " " + chunks[i]
         return chunks
 
-
 '''
-seg = """
-[Chapter 1: The AI Revolution]
-Artificial intelligence is transforming software development at a rapid pace. Developers use LLMs daily. These models generate code, write tests, and document APIs efficiently. However, large documents present a unique challenge for LLMs due to context window limits.
-
-[Section 1.1: The Need for Chunking]
-To solve context limits, developers use text chunking strategies. Chunking breaks large documents into smaller pieces. A recursive chunker is highly effective because it respects natural text boundaries. It splits by paragraphs first, then sentences, and finally words.
-
-[Section 1.2: Implementation Strategy]
-Writing a recursive chunker requires a clear list of separator tokens. Typical separators include double newlines, single newlines, spaces, and empty strings. The algorithm inspects the text length recursively. If the chunk is too large, it splits again using the next separator in the hierarchy. This preserves semantic context.
-
-"""
 # module test
 c = RecursiveChunker(chunker_type='recursive')
 chunks = c.chunk(seg)

@@ -26,6 +26,7 @@ class EnhancedSimilarityRetriever(Retriever, retriever_name="enhanced_similarity
         #)[:top_n]
         )
 
+        print("EnhancedSimilarityRetriever", top_n)
         return top_n
 
         '''

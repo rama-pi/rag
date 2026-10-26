@@ -1,4 +1,6 @@
 
+In pdfplumber, the origin (0, 0) is at the top-left corner of the page.
+
 
 Structure of a PDF:
 	- is just a collection of instructions placing text strings at geometric coordinates.

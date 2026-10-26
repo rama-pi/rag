@@ -36,16 +36,14 @@ class Model(ABC):
 
 class Document(ABC):
     registry = {}
-    band_aids = """
-    getting empty chunks
-    """
+    band_aids = ' getting empty chunks - fix needed - for now band-aid there'
 
     def __init_subclass__(cls, document_type=None, **kwargs):
         # this runs earlier that __init__
         super.__init_subclass__(**kwargs)
         cls.document_type = document_type
         Document.registry[document_type] = cls
-        print(f"Band-aids in Document {band_aids}")
+        print(f"Band-aids in Document {cls.band_aids}")
 
     def __init__(self, config: dict):
         self.loader = None

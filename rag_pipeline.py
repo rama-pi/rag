@@ -146,7 +146,6 @@ class Agent():
             if question in self.cache:
                 # full match
                 self.cache_hits += 1
-                print(self.cache[question])
                 return
             else:
                 self.cache_misses += 1
@@ -230,7 +229,6 @@ def main():
     doc = Document.open(None, config)
     #rrf_result = doc.retrieve(query, config['top_n'])
     rrf_result = doc.retrieve(query)
-    #print(rrf_result)
 
     # build prompt
     #chunks = [{'source':[doc.get_chunks(chunk_id=le['cid'])[0][1]], 'text':doc.get_chunks(chunk_id=le['cid'])[0][2]} for le in rrf_result]
@@ -259,11 +257,8 @@ def main():
                 break
         if not added:
             deduped_chunks.append(od)
-    print(deduped_chunks)
     #ask model
     a.ask(AGENT_DOC_ASK, query, deduped_chunks[:config['top_n']])
-    #prompt = make_prompt(query, chunks)
-    #print(prompt)
     '''
     retrieved_chunks = list(dict.fromkeys(doc.get_chunks(chunk_id=le['cid'])[0][2] for le in rrf_result))
     retrieved_from_docs = list(dict.fromkeys(doc.get_document(doc_id=le['doc_id'])[1] for le in rrf_result))

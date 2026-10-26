@@ -21,18 +21,18 @@ class PdfLoader(Loader, loader_type="pdf"):
             # get pages
             for pg in pdf.pages:
                 page = Page()
-                page.page_number = pg.page_number
-                page.width       = pg.width
-                page.height      = pg.height
-                page.rotation    = pg.rotation
-                page.words   = pg.extract_words()
-                page.text    = pg.extract_text()
-                page.images  = None
-                page.tables  = pg.extract_tables()
-                page.annotations = pg.annots
-                page.metadata = pdf.metadata
-                page.images = []
-                print("Page :", pg.page_number)
+                page.page_number    = pg.page_number
+                page.width          = pg.width
+                page.height         = pg.height
+                page.rotation       = pg.rotation
+                page.chars          = pg.chars
+                page.words          = pg.extract_words()
+                page.text           = pg.extract_text()
+                page.images         = None
+                page.tables         = pg.extract_tables()
+                page.annotations    = pg.annots
+                page.metadata       = pdf.metadata
+                page.images         = []
                 for img_meta in pg.images:
                     # pg.images is a list of image metadata dictionaries
                     for img_meta in pg.images:
