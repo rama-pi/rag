@@ -21,21 +21,17 @@ class EnhancedSimilarityRetriever(Retriever, retriever_name="enhanced_similarity
                     "chunk": chunk,
                     "score": cos_sim
                     }
-        top_n = sorted(
+        sorted_retrievals = sorted(
                 d.items(), key=lambda item: item[1]['score'], reverse=True
-        #)[:top_n]
         )
 
-        print("EnhancedSimilarityRetriever", top_n)
-        return top_n
-
-        '''
-        if cs:
-            return {"matched": True,
-                    "score": cosSim
-                    }
-        else:
-            return None
-        '''
-
-
+        for t in sorted_retrievals:
+            if (
+                    "urgency" in t[1]['chunk']
+                    #"First AI may enable achieving" in t[1]['chunk'] or
+                    #"Second urgency and importance" in t[1]['chunk'] or
+                    #"Third urgency arises because" in t[1]['chunk']
+                ):
+                print(f"found {t[1]['chunk']} in {t[0]} with {t[1]['score']}")
+        #[(chunk_id, {'doc_id': , 'chunk': , 'score': }), ...]
+        return sorted_retrievals

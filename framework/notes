@@ -1,0 +1,72 @@
+
+- WordNet 
+	WordNet is a large, free, and publicly available lexical database of the English language that maps out semantic 
+	relationships between words. Created and hosted by Princeton University starting in 1985, it functions as a combination 
+	of a dictionary, a thesaurus, and a computer science network graph.
+
+	How WordNet Works:
+	• Synsets: Instead of listing words alphabetically, WordNet groups words into sets of cognitive synonyms called synsets. 
+	  Each synset represents a single distinct concept (e.g., {car, auto, automobile}).
+	• Word Links: It links nouns, verbs, adjectives, and adverbs into networks based on their meanings.
+	• Semantic Relations: It maps how these concepts relate to one another using specific linguistic structures:
+	  • Hypernyms: The broader, umbrella category (e.g., furniture is a hypernym of chair).
+	  • Hyponyms: The specific sub-types or examples (e.g., chair is a hyponym of furniture)
+	  • Meronyms: Component parts of a whole (e.g., wheel is a meronym of car).
+	• Antonyms: Direct opposites (e.g., wet and dry).
+
+	ex:
+		lex = wn.Wordnet("oewn:2025+")
+		#lex.words() gives us Word entries.
+		entries = lex.words()
+		#entry.lemma() gives us the lexical expression. entry == class 'wn.Word'
+		multiword_entries = [ entry for entry in lex.words() if " " in entry.lemma() ]
+		#
+		#entry.synsets() connects that expression to its meanings.
+		#syn.lemmas() gives us the other lexical forms associated with that meaning.
+
+- Phrase
+	ex: artificial_intelligence
+	• a multiword expression (MWE), specifically a compound noun.
+
+- spaCy
+	spaCy is an open-source Python library designed for advanced Natural Language Processing (NLP) that focuses on providing 
+	production-ready, high-speed text processing. While WordNet is a static lexical database (a network of word meanings), 
+	spaCy is a computational tool used to parse raw text, extract statistical insights, and prepare data for machine learning models.
+	Docs:  https://spacy.io/api/language
+
+	
+- spaCy vs wordNet
+	Feature				WordNet						spaCy
+        -------------------|------------------------------------------|---------------------------------
+	Primary Nature		Lexical Database / Graph Network	Software Library / NLP Framework
+	Core Function		Defines words and maps conceptual 	Parses raw text to analyze grammar, parts of speech,
+				relationships (synonyms, hierarchies).	and real-world entities.
+	How it "Thinks"		Relies on human-curated linguistic 	Relies on statistical machine learning models and vector math.
+				rules and explicit links,
+	
+
+
+- spaCy wordNet relation
+	By default, spaCy and WordNet operate on entirely different philosophies, but they can be connected to build powerful NLP systems:
+		• Complementary Technologies: spaCy is excellent at taking a raw sentence like "The bank closed early" and identifying that 
+		  "bank" is a noun. However, spaCy alone doesn't naturally know if "bank" means a riverbank or a financial institution. 
+		  WordNet provides the structured dictionary definitions (synsets) to help clarify those specific meanings.
+		• The spacy-wordnet Extension: Because spaCy is modular, developers created an official plugin called spacy-wordnet 
+		  (available via the spaCy Universe). This extension injects WordNet's rich database directly into spaCy’s processing 
+		  pipeline, allowing a program to seamlessly look up synonyms, hypernyms, and domains while parsing text.
+		• Modern Evolution (Word Vectors): Instead of using WordNet's manual, human-coded word trees, spaCy primarily relies on 
+		  Word Embeddings (like GloVe or customized neural networks). These embeddings convert words into dense arrays of numbers 
+		  based on how frequently they appear near each other in massive text datasets. While ✅WordNet explicitly defines why two 
+		  words are related, ✅spaCy calculates how mathematically similar they are based on usage.
+
+- lex.words() 
+		• gives Word entries.
+- entry.lemma() 
+		• gives the lexical expression.
+- entry.synsets() 
+		• connects that expression to its meanings.
+- syn.lemmas() 
+		• gives the other lexical forms associated with that meaning.
+
+
+

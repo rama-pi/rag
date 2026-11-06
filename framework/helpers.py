@@ -1,13 +1,11 @@
 import os, sys, json, re, string, importlib
 from pathlib import Path
-import numpy as np
 
-import spacy
-import nltk
-nltk.download('wordnet')
-from nltk.corpus import wordnet
-from collections import Counter
+
 import numpy as np
+import spacy
+import wn
+from collections import Counter
 
 
 class ExistsCheck:
@@ -47,22 +45,6 @@ ignore_words = {
         "give"
         }
 
-'''
-def remove_unwanted(past_q, curr_q):
-    # normalize whitespaces
-    past_q = " ".join(past_q.split())
-    curr_q = " ".join(curr_q.split())
-    # lowercase, remove punctuation
-    past_q_w = {w.strip(string.punctuation) for w in past_q.lower().split()}
-    curr_q_w = {w.strip(string.punctuation) for w in curr_q.lower().split()}
-    # remove stop words
-    #past_q_w = {w for w in past_q_w if w not in ignore_words}
-    #curr_q_w = {w for w in curr_q_w if w not in ignore_words}
-    past_q = " ".join([w for w in past_q_w if w not in ignore_words])
-    curr_q = " ".join([w for w in curr_q_w if w not in ignore_words])
-    # return lists of words
-    return (past_q, curr_q)
-'''
 def remove_unwanted(chunk: str):
     # normalize whitespaces
     chunk = " ".join(chunk.split())
@@ -77,17 +59,34 @@ def cosine_similarity(vector1, vector2):
     return np.dot(vector1, vector2) / (
         np.linalg.norm(vector1) * np.linalg.norm(vector2)
     )
+"""
 def get_synonyms(word):
     synonyms = set()
     for syn in wordnet.synsets(word):
         for lemma in syn.lemmas():
             synonyms.add(lemma.name())
     return synonyms
+"""
+
+def get_synonyms(word):
+    synonyms = set()
+
+    #get synonym sets for given word
+    synsets = wn.synsets(word, lexicon="oewn:2025+")
+
+    # collect lemmas for each synonym in a synonym set
+    for syn in synsets:
+        for lemma in syn.lemmas():
+            synonyms.add(lemma)
+
+    return synonyms
+
 def expand_with_synonyms(words):
     expanded_words = words.copy()
     for word in words:
         expanded_words.extend(get_synonyms(word))
     return expanded_words
+
 def preprocess_text(text):
     # filter out punctuations, stop words, reduce each words to its lemma
     nlp = spacy.load("en_core_web_sm")
@@ -106,6 +105,14 @@ def calculate_enhanced_similarity(text1, text2):
     # Expand with synonyms
     words1_expanded = expand_with_synonyms(words1)
     words2_expanded = expand_with_synonyms(words2)
+
+    if "urgency arises because" in text2:
+        print("Query expanded:", words1_expanded)
+        print("Chunk expanded:", words2_expanded)
+        print(
+                "Shared expanded terms:",
+                set(words1_expanded) & set(words2_expanded)
+            )
 
     # Count word frequencies
     freq1 = Counter(words1_expanded)

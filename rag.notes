@@ -225,20 +225,20 @@ Here is a breakdown of how it works and why it matters:
 
 ## ⏱️ The Difference: Standard vs. Streaming
 
-* Standard (Non-Streaming): The user sends a prompt → The local AI server generates the entire answer 
-in the background → The system freezes or shows a loading spinner → The entire paragraph pops onto the 
-screen all at once.
+	* Standard (Non-Streaming): The user sends a prompt → The local AI server generates the entire answer 
+	  in the background → The system freezes or shows a loading spinner → The entire paragraph pops onto the 
+	  screen all at once.
 
-* Streaming: The user sends a prompt → The AI server sends the very first word it generates 
-immediately → Your code prints that word → The AI sends the second word, and the cycle continues.
+	* Streaming: The user sends a prompt → The AI server sends the very first word it generates 
+	  immediately → Your code prints that word → The AI sends the second word, and the cycle continues.
 
 ## 🌟 Why Streaming is Better
 
-* Lower Perceived Latency: The application feels lightning-fast because the user sees action within 
-milliseconds, even if the full response takes a while to complete.
+	* Lower Perceived Latency: The application feels lightning-fast because the user sees action within 
+	  milliseconds, even if the full response takes a while to complete.
 
-* Better User Experience (UX): It mimics human behavior, making your chatbot or AI assistant feel 
-alive and interactive.
+	* Better User Experience (UX): It mimics human behavior, making your chatbot or AI assistant feel 
+	  alive and interactive.
 
 _____________________________________________________________________________________________________________________________________________
 
@@ -306,23 +306,23 @@ Elasticsearch, OpenSearch, and Lucene.
 BM25 is an evolution of the classic TF-IDF (Term Frequency-Inverse Document Frequency) algorithm. When you submit a search query, 
 BM25 calculates a relevance score for every document based on three core factors: 
 
-* Term Frequency (TF): How many times does the search keyword appear in this document? (More appearances = higher score). 
-* Inverse Document Frequency (IDF): How rare is this keyword across the entire database? Rare words (like a specific kernel error code 
-  like queue_work_on) get a massive score boost, while common words (like the, error, or null) are heavily penalized.  
-* Document Length Normalization: Long documents naturally contain more words. BM25 penalizes long documents so that a short, concise 
-  document containing your exact keyword ranks higher than a massive log file that just happened to mention the word once. 
+	* Term Frequency (TF): How many times does the search keyword appear in this document? (More appearances = higher score). 
+	* Inverse Document Frequency (IDF): How rare is this keyword across the entire database? Rare words (like a specific kernel error code 
+	  like queue_work_on) get a massive score boost, while common words (like the, error, or null) are heavily penalized.  
+	* Document Length Normalization: Long documents naturally contain more words. BM25 penalizes long documents so that a short, concise 
+  	  document containing your exact keyword ranks higher than a massive log file that just happened to mention the word once. 
 
 ## A Systems Analogy for a Kernel Engineer
-Think of BM25 like a highly optimized, multi-threaded grep -c wrapper that doesn't just find matching lines, but automatically sorts 
-the output files by mathematical relevance.
+	Think of BM25 like a highly optimized, multi-threaded grep -c wrapper that doesn't just find matching lines, but automatically sorts 
+	the output files by mathematical relevance.
 
-Instead of doing complex matrix math on GPUs (like dense vector embeddings), BM25 relies on an Inverted Index—a highly efficient, 
-compressed hash map on disk where the keys are words and the values are lists of document IDs containing those words. This makes BM25 
-incredibly fast and lightweight on CPU resources.
+	Instead of doing complex matrix math on GPUs (like dense vector embeddings), BM25 relies on an Inverted Index—a highly efficient, 
+	compressed hash map on disk where the keys are words and the values are lists of document IDs containing those words. This makes BM25 
+	incredibly fast and lightweight on CPU resources.
 
 ## Why BM25 is Critical in Modern RAG
-Even though dense vectors (like OpenAI or Chroma) understand the "meaning" of sentences, they are notoriously bad at finding exact 
-strings, serial numbers, error hex codes, or variable names.
+	Even though dense vectors (like OpenAI or Chroma) understand the "meaning" of sentences, they are notoriously bad at finding exact 
+	strings, serial numbers, error hex codes, or variable names.
 
 Because of this, modern enterprise RAG architectures use a Hybrid Search Pipeline:
 
@@ -339,15 +339,15 @@ to search the database, what keywords to search for, or how to validate its own 
 RAG pipeline transforms into an Autonomous Agent using your package framework:
 
 1. The Transformation: Pipeline vs. Agent
-1.1 The Linear RAG Pipeline (Deterministic).
+	1.1 The Linear RAG Pipeline (Deterministic).
 
-The execution flow is hardcoded in your main.py:
-User Query ──> [Run Loader] ──> [Run Retriever] ──> [Feed LLM] ──> Output
+		The execution flow is hardcoded in your main.py:
+		User Query ──> [Run Loader] ──> [Run Retriever] ──> [Feed LLM] ──> Output
 
-The LLM has no choice; it is simply the final text synthesizer at the end of an assembly line.
+		The LLM has no choice; it is simply the final text synthesizer at the end of an assembly line.
 
 1.2 The Autonomous RAG Agent (Dynamic)
-The LLM sits at the core of the execution loop and controls your plugin framework like a set of peripheral tools:
+	The LLM sits at the core of the execution loop and controls your plugin framework like a set of peripheral tools:
                ┌───────────────┐
                │   User Query  │
                └───────┬───────┘
@@ -362,15 +362,15 @@ The LLM sits at the core of the execution loop and controls your plugin framewor
 
 _____________________________________________________________________________________________________________________________________________
 
-'''
-| Package      | Why                                                   | Dependencies                                               |
-| ------------ | ----------------------------------------------------- | -----------------------------------------------------------|
-| spaCy        | Tokenization, lemmatization, linguistic preprocessing | Needs English model                                        |
-|              |                                                       |    python -m spacy download en_core_web_sm                 |
-| NLTK         | WordNet access                                        | NLTK needs the WordNet data                                |
-|              |                                                       |  nltk.download("wordnet"); nltk.download("omw-1.4")        |
-|              |                                                       |                                                            |
-| scikit-learn | `TfidfVectorizer` and cosine similarity               |                                                            |
+
+	| Package      | Why                                                   | Dependencies                                               |
+	| ------------ | ----------------------------------------------------- | -----------------------------------------------------------|
+	| spaCy        | Tokenization, lemmatization, linguistic preprocessing | Needs English model                                        |
+	|              |                                                       |    python -m spacy download en_core_web_sm                 |
+	| NLTK         | WordNet access                                        | NLTK needs the WordNet data                                |
+	|              |                                                       |  nltk.download("wordnet"); nltk.download("omw-1.4")        |
+	|              |                                                       |                                                            |
+	| scikit-learn | `TfidfVectorizer` and cosine similarity               |                                                            |
 
 Notes:
     1. en_core_web_sm is a model—specifically, it is a small, pre-trained English language pipeline developed for the spaCy NLP library.
@@ -400,46 +400,90 @@ Notes:
        token.is_punct → False      # bool
        token.pos_     → "ADP"      # linguistic classification
        token.lemma_   → "on"       # lemma
+
 ADP / PROPN :
-To be precise: PROPN (Proper Noun) absolutely is a linguistic attribute.
+	To be precise: PROPN (Proper Noun) absolutely is a linguistic attribute.
 
 SpaCy separates its work into two completely different categories:
     1. Linguistics
     2. Semantics
 
 1. Linguistic Attributes (What en_core_web_sm does perfectly)
-PROPN is a Part-of-Speech (POS) tag, which is a core linguistic attribute.
+	PROPN is a Part-of-Speech (POS) tag, which is a core linguistic attribute.
 
-* It describes the structural, grammatical role a word plays in a sentence.
-* The small model (sm) figures this out by looking at the word's form, suffix, capitalization, and the words surrounding it.
-* It handles linguistics brilliantly without needing any heavy semantic vectors.
+	* It describes the structural, grammatical role a word plays in a sentence.
+	* The small model (sm) figures this out by looking at the word's form, suffix, capitalization, and the words surrounding it.
+	* It handles linguistics brilliantly without needing any heavy semantic vectors.
 
 2. Semantic Attributes (What en_core_web_sm lacks)
-Semantics is about the fundamental, conceptual "meaning" of the word isolated from its grammar.
+	Semantics is about the fundamental, conceptual "meaning" of the word isolated from its grammar.
 
-* A vector maps things like: “A smartphone is functionally similar to a laptop, but conceptually distant from a potato.”
-* The small model does not have this mathematical understanding of meaning.
+	* A vector maps things like: “A smartphone is functionally similar to a laptop, but conceptually distant from a potato.”
+	* The small model does not have this mathematical understanding of meaning.
 
 The Breakdown
-To see how a single token has linguistic properties but lacks semantic properties in the small model, look at this breakdown:
+	To see how a single token has linguistic properties but lacks semantic properties in the small model, look at this breakdown:
 
-| Attribute Type | Property in spaCy  | What it tells you                            | en_core_web_sm Capability                |
-|----------------|--------------------|----------------------------------------------|------------------------------------------|
-| Linguistic     | token.pos_ (PROPN) | Grammatically, this is a specific name.      | Yes (100% functional)                    |
-| Linguistic     | token.dep_ (nsubj) | This word is the subject of the verb.        | Yes (100% functional)                    |
-| Semantic       | token.vector       | The mathematical coordinates of its meaning. | No (It returns an empty/pruned array)    |
+	| Attribute Type | Property in spaCy  | What it tells you                            | en_core_web_sm Capability                |
+	|----------------|--------------------|----------------------------------------------|------------------------------------------|
+	| Linguistic     | token.pos_ (PROPN) | Grammatically, this is a specific name.      | Yes (100% functional)                    |
+	| Linguistic     | token.dep_ (nsubj) | This word is the subject of the verb.        | Yes (100% functional)                    |
+	| Semantic       | token.vector       | The mathematical coordinates of its meaning. | No (It returns an empty/pruned array)    |
 
 Right to view PROPN as a linguistic attribute! The small model is a powerhouse for structural linguistics — it just leaves out the heavy
 semantic vector math to save memory.
 
 
-|                 | spaCy vector                             | BM25                              |
-| --------------- | ---------------------------------------- | --------------------------------- |
-| Representation  | Dense                                    | Sparse                            |
-| Main signal     | Semantic                                 | Lexical                           |
-| Based on        | learned vector representation            | words/terms and their frequencies |
-| Dimensions      | fixed model dimension                    | vocabulary size                   |
-| Most dimensions | generally non-zero                       | mostly zero                       |
+	|                 | spaCy vector                             | BM25                              |
+	| --------------- | ---------------------------------------- | --------------------------------- |
+	| Representation  | Dense                                    | Sparse                            |
+	| Main signal     | Semantic                                 | Lexical                           |
+	| Based on        | learned vector representation            | words/terms and their frequencies |
+	| Dimensions      | fixed model dimension                    | vocabulary size                   |
+	| Most dimensions | generally non-zero                       | mostly zero                       |
+
+
+spaCy vs wordNet:
+	The fundamental difference between spaCy and WordNet is that spaCy is a statistical engineering tool used to calculate grammatical 
+	structure on the fly, while WordNet is a curated lexical dictionary built by human linguists.
+
+
+	Feature					spaCy								WordNet
+	-------------------|-----------------------------------------------------------------------|----------------------------------------------------------
+	Primary Nature		Software Library / Pipeline						Lexical Database / Dictionary
+	How it Works		Statistical models (Neural Networks) guess structure.			Human-curated graph of defined connections.
+	Core Strengths		Tokenization, POS Tagging, Named Entity Recognition.			Finding Synonyms, Antonyms, and Hierarchies (Is-A).
+	Context Aware?		Yes. Knows "bank" means riverbank vs. money bank based on context.	No. Lists all meanings; you must guess the correct one.
+	Hardware Used		Can use CPU or GPU/MPS acceleration.					CPU bound (Simple file/text lookups).
+
+WordNet (The Semantic Map):
+	WordNet organizes words into groups of synonyms called Synsets. It acts like a network map of human concepts.
+
+	
+	🧠 Key Data Structures & Relationships
+		• Synset (Synonym Set): A collection of words that share the exact same concept (e.g., ['car', 'automobile']).
+		• Hypernyms (Superclasses): Moving up the hierarchy ladder (e.g., A car is a type of vehicle).
+		• Hyponyms (Subclasses): Moving down the hierarchy ladder (e.g., An SUV is a type of car).
+
+spaCy (The Structural Pipeline):
+	spaCy does not look up words in a dictionary tree. Instead, it streams text strings through a sequence of statistical processors to parse grammar.
+
+	SPACY PROCESSING STREAM
+	+-------------------------------------------------------------+
+	| Text Input ──► [ Tokenizer ] ──► [ Tagger ] ──► [ Parser ]  │
+	|                      │                │               │     |
+	|                      ▼                ▼               ▼     |
+	|                 Doc Object       POS Tags       Dependencies|
+	+-------------------------------------------------------------+
+	
+
+	
+	🧠 Key Data Structures & Attributes
+		• Doc: A container object holding a sequence of processed words (Tokens).
+		• Token: An individual word or punctuation mark with structural properties:
+		• .pos_ (Part of Speech): Identifies if a word is a NOUN, VERB, or ADJ.
+		• .lemma_ (Base Form): Converts words back to their root shape (e.g., "running" becomes "run").
+		• .dep_ (Dependency): Tracks grammatical links (e.g., which word is the subject vs. object).
 
 _____________________________________________________________________________________________________________________________________________
 
@@ -454,15 +498,14 @@ Sparse → lexical words
 	Analogy   | Entries in a dictionary          | The rules of the whole language          |
 
 
-WordNet
-   ↓
-multiple synsets for a word
-   ↓
-each synset has lemmas
-   ↓
-same lemma may appear repeatedly
+	WordNet
+   	↓
+	multiple synsets for a word
+   	↓
+	each synset has lemmas
+   	↓
+	same lemma may appear repeatedly
 
-'''
 _____________________________________________________________________________________________________________________________________________
 
 
