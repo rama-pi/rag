@@ -132,9 +132,6 @@ def ingest():
                         for para in paras:
                             chunks = doc.chunk(para)
                             chunks = [doc.preprocess(chunk) for chunk in chunks]
-                            #temp
-                            if chunks:
-                                chunks[-1] += " <<<PARA_END>>>"
                             total_chunks += len(chunks)
                             doc.store_and_embed_chunks(doc_id, chunks)
                     result['id'] = doc_id
@@ -158,8 +155,8 @@ def ingest():
         else:
             continue
     
-    for doc in docs:
-        print(doc)
+    #for doc in docs:
+    #    print(doc)
 
     # visualize ingestion
     with open("visualize_store.bash", "r") as f:

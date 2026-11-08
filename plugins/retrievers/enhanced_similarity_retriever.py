@@ -5,6 +5,7 @@ class EnhancedSimilarityRetriever(Retriever, retriever_name="enhanced_similarity
     def __init__(self, retriever_name):
         self.name = retriever_name
         return
+
         '''
             calculate cosine similarity between given 2 chunks.
             normally one is stored chunk of docs, other is query chunk.

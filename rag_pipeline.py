@@ -6,7 +6,7 @@ import importlib
 import json
 
 from framework.base_classes import Document, Model, Retriever, Embedder, PreProcessor
-from framework.helpers import remove_unwanted, discover
+from framework.helpers import remove_unwanted, discover, expand_query
 
 AGENT_INT_ASK = 1
 AGENT_DOC_ASK = 2
@@ -219,19 +219,14 @@ def main():
     m = model(config["wanted_model"], config["wanted_mode"])
     a = Agent(m)
 
-    #query = " What   is the vacation policy?, "
-    #query = "What benefits are available to full-time personnel?"
-    #query = "What Bluetooth connectivity and compatibility features does the hearing aid support, including compatible phones, computers, Bluetooth versions or protocols, and simultaneous connections to multiple devices?"
-    #query = "According to the AI Index Report 2026, how did generative AI adoption compare with the adoption of personal computers and the internet?"
     query = "What recommendations does the report make for integrating artificial intelligence into teaching and learning, and what risks or challenges does it identify?"
 
     # open None Doc to get API access
     doc = Document.open(None, config)
-    #rrf_result = doc.retrieve(query, config['top_n'])
+    query = expand_query(query)
     rrf_result = doc.retrieve(query)
 
     # build prompt
-    #chunks = [{'source':[doc.get_chunks(chunk_id=le['cid'])[0][1]], 'text':doc.get_chunks(chunk_id=le['cid'])[0][2]} for le in rrf_result]
     chunks = []
     for le in rrf_result:
         chunk_id, doc_id, chunk = doc.get_chunks(chunk_id=le['cid'])[0]
@@ -257,72 +252,14 @@ def main():
                 break
         if not added:
             deduped_chunks.append(od)
-    #ask model
-    a.ask(AGENT_DOC_ASK, query, deduped_chunks[:config['top_n']])
-    '''
-    retrieved_chunks = list(dict.fromkeys(doc.get_chunks(chunk_id=le['cid'])[0][2] for le in rrf_result))
-    retrieved_from_docs = list(dict.fromkeys(doc.get_document(doc_id=le['doc_id'])[1] for le in rrf_result))
-    print(retrieved_chunks)
-    print(retrieved_from_docs)
-    '''
-
-    '''
-    # need embedders
-    engine = config["sparse_embedder"]["engine"]
-    if Embedder.registry[engine]:
-        embedders[engine] = Embedder.registry[engine](engine)
-    else:
-        raise RuntimeError(
-                f"No embedder registered as {engine}"
-                )
-    model_name = config["dense_embedder"]["model_name"]
-    if Embedder.registry[model_name]:
-        embedders[model_name] = Embedder.registry[model_name](model_name)
-    else:
-        raise RuntimeError(
-                f"No embedder registered as {model_name}"
-                )
-
-    # need preprocessors
-    preprocessor_type = config["preprocessor_type"]
-    if PreProcessor.registry[preprocessor_type]:
-        preprocessor = PreProcessor.registry[preprocessor_type](preprocessor_type=preprocessor_type)
-    else:
-        raise RuntimeError(
-                f"No preprocessor plugin registered as {preprocessor_type}"
-                )
-
-    # get query preprocessed
-    print(query)
-    query = preprocessor.preprocess(query)
-    print(query)
-
-    doc.retrieve(query);
-    '''
-
-    '''
-    # get query's
-    # sparse representation: term/token IDs mapped to weights.
-    # +
-    # dense embedding
-    for name,embedder in embedders.items():
-        query_embeddings[name] = embedder.embed(query)
-    print(query_embeddings)
-
-    a.ask("Explain slicing.?")
-    a.ask("what is ndarray?")
-    a.ask("give me another example and put a marker like %%%%%")
-    a.ask("Explain difference between ndarray indexing and slicing.?")
-    a.ask("Explain ndarray indexing.?")
-    a.ask(" ndarray")
-    a.ask("what major events happened in 1947")
-    a.ask(" give me RE example")
-    a.ask(" how long a moon spens in each Nakshatra")
-    a.ask(" not 13 days and 20 hours rather it is 13 degress 20 minutes, please correct your previous answer")
-
-    a.show_stats()
-    a.show_history()
-    '''
+    #stage: generation
+    #a.ask(AGENT_DOC_ASK, query, deduped_chunks[:config['top_n']])
+    #print("271 in RRF:", any(le['cid'] == 271 for le in rrf_result))
+    #print("271 in deduped chunks:", any(
+    #    "ai may enable achieving educational priorities better ways" == item['chunk']
+    #    for item in deduped_chunks
+    #    ))
+    a.ask(AGENT_DOC_ASK, query, deduped_chunks)
 
 if __name__ == "__main__":
     main()

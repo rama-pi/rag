@@ -45,6 +45,57 @@ ignore_words = {
         "give"
         }
 
+def get_same_synset_alternatives(phrase):
+    lex = wn.Wordnet("oewn:2025+")
+    entries = lex.words(form=phrase)
+
+    synsets = {
+        syn.id: syn
+        for entry in entries
+        for syn in entry.synsets()
+    }
+
+    alternatives = set()
+
+    for syn in synsets.values():
+        for lemma in syn.lemmas():
+            if lemma.casefold() != phrase.casefold():
+                alternatives.add(lemma)
+
+    return {
+        "phrase": phrase,
+        "synset_ids": sorted(synsets),
+        "alternatives": sorted(alternatives, key=str.casefold)
+    }
+
+def expand_query(query: str):
+    expanded_phrases = []
+
+    nlp = spacy.load("en_core_web_sm")
+    query_doc = nlp(query)
+
+    query_phrases = [
+            chunk.text.lower()
+            for chunk in query_doc.noun_chunks
+            if len([token for token in chunk if not token.is_stop]) >= 2
+    ]
+
+    for phrase in query_phrases:
+        result = get_same_synset_alternatives(phrase)
+        expanded_phrases.extend(result["alternatives"])
+
+    expanded_query = query
+    for phrase in query_phrases:
+        result = get_same_synset_alternatives(phrase)
+        alternatives = result["alternatives"]
+
+        if alternatives:
+            replacement = phrase + ", " + ", ".join(alternatives)
+            expanded_query = expanded_query.replace(phrase, replacement, 1)
+
+    print(f"expanded query = {expanded_query}")
+    return expanded_query
+
 def remove_unwanted(chunk: str):
     # normalize whitespaces
     chunk = " ".join(chunk.split())
@@ -59,14 +110,6 @@ def cosine_similarity(vector1, vector2):
     return np.dot(vector1, vector2) / (
         np.linalg.norm(vector1) * np.linalg.norm(vector2)
     )
-"""
-def get_synonyms(word):
-    synonyms = set()
-    for syn in wordnet.synsets(word):
-        for lemma in syn.lemmas():
-            synonyms.add(lemma.name())
-    return synonyms
-"""
 
 def get_synonyms(word):
     synonyms = set()
@@ -106,13 +149,6 @@ def calculate_enhanced_similarity(text1, text2):
     words1_expanded = expand_with_synonyms(words1)
     words2_expanded = expand_with_synonyms(words2)
 
-    if "urgency arises because" in text2:
-        print("Query expanded:", words1_expanded)
-        print("Chunk expanded:", words2_expanded)
-        print(
-                "Shared expanded terms:",
-                set(words1_expanded) & set(words2_expanded)
-            )
 
     # Count word frequencies
     freq1 = Counter(words1_expanded)
@@ -126,7 +162,11 @@ def calculate_enhanced_similarity(text1, text2):
     vector2 = [freq2[word] for word in unique_words]
 
     # Calculate cosine similarity
-    return cosine_similarity(vector1, vector2)
+    cs = cosine_similarity(vector1, vector2)
+    if "urgency arises because" in text2 or "AI" in text2:
+        print(f"doc chunk = {text2} cs = {cs}")
+
+    return cs
 
 """
     Dynamically loads all Python modules in a given plugins subfolder.
@@ -138,6 +178,7 @@ def discover(plugin_subfolder: str):
     if not base_path.exists():
         print(f"[Framework Warning] Plugin directory {plugin_subfolder} not found.")
         return
+    print(f"Loading plugins from {plugin_subfolder}")
 
     # 2. Convert the folder path structure to a Python module path notation
     # e.g., "plugins/models" becomes "plugins.models"
@@ -156,7 +197,7 @@ def discover(plugin_subfolder: str):
         full_module_name = f"{package_prefix}.{module_file_name}"
 
         try:
-            print(f"[Framework] Dynamically loading plugin: {full_module_name}")
+            #print(f"[Framework] Dynamically loading plugin: {full_module_name}")
             importlib.import_module(full_module_name)
         except Exception as e:
             print(f"[Framework Error] Failed to load plugin {full_module_name}: {e}")

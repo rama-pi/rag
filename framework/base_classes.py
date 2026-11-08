@@ -3,8 +3,6 @@ from pathlib import Path
 from builtins import RuntimeError
 import json
 
-
-
 class Page():
     def __init__(self):
         self.page_number = 0
@@ -249,13 +247,16 @@ class Document(ABC):
             if name == "nomic-embed-text":
                 qembed = embedder.embed(qchunk)['embeddings'][0]
         # call each type retriever, each returns a score against the query chunk
+        # sample - (76, {'doc_id': 2, 'chunk': 'structured time off', 'score': np.float64(0.5282631251780844)}),
         for retriever in self.retrievers:
             if retriever['type'] == 'sparse':
-                #cs_ordered_score1 = retriever['retriever'].retrieve(qchunk, doc_chunks, top_n)
                 cs_ordered_score1 = retriever['retriever'].retrieve(qchunk, doc_chunks)
+                #d = [o[1] for o in cs_ordered_score1 if o[0] == 271]
+                #print(f"sparse ordered chunk {d}")
             if retriever['type'] == 'dense':
-                #cs_ordered_score2 = retriever['retriever'].retrieve(qembed, doc_embeds, doc_chunks, top_n)
                 cs_ordered_score2 = retriever['retriever'].retrieve(qembed, doc_embeds, doc_chunks)
+                #d = [o[1] for o in cs_ordered_score2 if o[0] == 271]
+                #print(f"dense ordered chunk {d}")
         # rrf 
         # collect chunk ids from each retriever
         k = self.config["rrf_smoothing_param"]
@@ -304,13 +305,6 @@ class Document(ABC):
         # sort the rakings of the chunks
         rank_list = sorted(rank_list, key=lambda d: d['rrf'], reverse=True )
         return rank_list
-
-    '''
-    @abstractmethod
-    def query(self, chunk: str):
-        pass
-    '''
-
 
 class Loader(ABC):
     registry = {}
