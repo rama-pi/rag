@@ -28,7 +28,6 @@ class BM25_embedder(Embedder, embed_model="BM25"):
         df = Counter(word for chunk in chunks for word in set(chunk.split()))
         idf = {word: math.log((N -df[word] + self.s)/ (df[word] + self.s) +1) for word in vocab}
 
-
         # compute sparse embedding per chunk / doc
         sparse_list = []  
         for chunk in chunks:
@@ -39,6 +38,7 @@ class BM25_embedder(Embedder, embed_model="BM25"):
             for word, freq in tf.items():
                 if word in vocab:
                     idx = vocab_to_idx[word]
+                    # Calculate BM25 term weight
                     score = idf[word] * (freq * (self.k1 + 1)) / (freq + self.k1 * (1 - self.b + self.b * log_len / avg_chunk_len))
                     embedding[idx] = score
             sparse_list.append(embedding)  

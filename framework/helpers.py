@@ -69,15 +69,19 @@ def get_same_synset_alternatives(phrase):
     }
 
 def expand_query(query: str):
+    if not getattr(expand_query, 'printed', False):
+        print("func 2 - expand_query")
+        expand_query.printed = True
+
     expanded_phrases = []
 
     nlp = spacy.load("en_core_web_sm")
     query_doc = nlp(query)
 
     query_phrases = [
-            chunk.text.lower()
-            for chunk in query_doc.noun_chunks
-            if len([token for token in chunk if not token.is_stop]) >= 2
+        chunk.text.lower()
+        for chunk in query_doc.noun_chunks
+        if len([token for token in chunk if not token.is_stop]) >= 2
     ]
 
     for phrase in query_phrases:
@@ -96,9 +100,37 @@ def expand_query(query: str):
     print(f"expanded query = {expanded_query}")
     return expanded_query
 
+def expand_with_synonyms(words, noun_phrases):
+
+    expanded_words = words.copy()
+    covered_words = set()
+
+    # Phrase-first expansion
+    for phrase in noun_phrases:
+        synsets = wn.synsets(phrase, lexicon="oewn:2025+")
+
+        if synsets:
+            covered_words.update(phrase.lower().split())
+
+            for syn in synsets:
+                for lemma in syn.lemmas():
+                    expanded_words.append(
+                        lemma if isinstance(lemma, str) else lemma.name()
+                    )
+
+    # Individual-word expansion
+    for word in words:
+        if word not in covered_words:
+            expanded_words.extend(get_synonyms(word))
+
+    return expanded_words
+
 def remove_unwanted(chunk: str):
     # normalize whitespaces
     chunk = " ".join(chunk.split())
+    # using offline model. 2 choices 1) remove url's. 2) Web Scraper Tool
+    # remove url's
+    chunk = re.sub(r"https?://\S+", " ", chunk)
     # lowercase, remove punctuation
     chunk = [w.strip(string.punctuation) for w in chunk.lower().split()]
     # remove stop words
@@ -112,43 +144,42 @@ def cosine_similarity(vector1, vector2):
     )
 
 def get_synonyms(word):
+
     synonyms = set()
 
-    #get synonym sets for given word
     synsets = wn.synsets(word, lexicon="oewn:2025+")
 
-    # collect lemmas for each synonym in a synonym set
     for syn in synsets:
         for lemma in syn.lemmas():
-            synonyms.add(lemma)
+            synonyms.add(lemma if isinstance(lemma, str) else lemma.name())
 
     return synonyms
 
-def expand_with_synonyms(words):
-    expanded_words = words.copy()
-    for word in words:
-        expanded_words.extend(get_synonyms(word))
-    return expanded_words
-
 def preprocess_text(text):
-    # filter out punctuations, stop words, reduce each words to its lemma
+    # filter out punctuations, stop words, reduce each word to its lemma
+
     nlp = spacy.load("en_core_web_sm")
     doc = nlp(text.lower())
+
+    # Extract noun phrases
+    noun_phrases = [chunk.text for chunk in doc.noun_chunks]
+
     lemmatized_words = []
     for token in doc:
         if token.is_stop or token.is_punct:
             continue
         lemmatized_words.append(token.lemma_)
-    return lemmatized_words
+
+    return lemmatized_words, noun_phrases
+
 def calculate_enhanced_similarity(text1, text2):
-    # Preprocess and tokenize texts and reduce to lemma's
-    words1 = preprocess_text(text1)
-    words2 = preprocess_text(text2)
+    # Preprocess both texts
+    words1, phrases1 = preprocess_text(text1)
+    words2, phrases2 = preprocess_text(text2)
 
     # Expand with synonyms
-    words1_expanded = expand_with_synonyms(words1)
-    words2_expanded = expand_with_synonyms(words2)
-
+    words1_expanded = expand_with_synonyms(words1, phrases1)
+    words2_expanded = expand_with_synonyms(words2, phrases2)
 
     # Count word frequencies
     freq1 = Counter(words1_expanded)
@@ -163,8 +194,6 @@ def calculate_enhanced_similarity(text1, text2):
 
     # Calculate cosine similarity
     cs = cosine_similarity(vector1, vector2)
-    if "urgency arises because" in text2 or "AI" in text2:
-        print(f"doc chunk = {text2} cs = {cs}")
 
     return cs
 

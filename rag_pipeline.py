@@ -223,7 +223,7 @@ def main():
 
     # open None Doc to get API access
     doc = Document.open(None, config)
-    query = expand_query(query)
+    #query = expand_query(query)
     rrf_result = doc.retrieve(query)
 
     # build prompt
@@ -233,10 +233,12 @@ def main():
         document_id, filename, metadata, file_content_hash = doc.get_document(doc_id=doc_id)
         metadata = json.loads(metadata)
         chunks.append(
-                {'source_id': [doc_id],
+                {'cid': le['cid'],
+                 'rrf': le['rrf'],
+                 'chunk': chunk,
+                 'source_id': [doc_id],
                  'source': [filename],
                  'creation_date': [metadata['CreationDate']],
-                 'chunk': chunk
                  }
                 )
     #dedup chunks
@@ -253,13 +255,19 @@ def main():
         if not added:
             deduped_chunks.append(od)
     #stage: generation
+    #for d in deduped_chunks[:config['top_n']]:
+    #    print(f"id {d['cid']} chunk {d['chunk']} rrf {d['rrf']}")
+    for rank, item in enumerate(deduped_chunks[:25], start=1):
+        print(f"Rank: {rank}")
+        print(item)
+        print()
+    a.ask(AGENT_DOC_ASK, query, deduped_chunks[:config['top_n']])
     #a.ask(AGENT_DOC_ASK, query, deduped_chunks[:config['top_n']])
     #print("271 in RRF:", any(le['cid'] == 271 for le in rrf_result))
     #print("271 in deduped chunks:", any(
     #    "ai may enable achieving educational priorities better ways" == item['chunk']
     #    for item in deduped_chunks
     #    ))
-    a.ask(AGENT_DOC_ASK, query, deduped_chunks)
 
 if __name__ == "__main__":
     main()

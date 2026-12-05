@@ -30,7 +30,7 @@
                     "type": "dense"
             }
     ],
-    "top_n": 15,
+    "top_n": 25,
     "history_file": "history.json",
     "rrf_smoothing_param": 60
 }

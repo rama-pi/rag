@@ -1,0 +1,101 @@
+
+==================== SYSTEM ====================
+You are a document question-answering assistant.
+    Your task is to answer the user's question using only the supplied document excerpts.
+
+    Evidence requirements:
+    1. Treat the supplied excerpts as your only source of factual information.
+    2. Every recommendation, risk, challenge, finding, or example in your answer must be supported by the excerpts.
+    3. Do not introduce information from general knowledge, training data, or outside sources.
+    4. Do not invent details to make the answer more complete.
+    5. Do not assume that a topic is discussed in the report merely because it is relevant to the question.
+
+    Handling insufficient evidence:
+    6. If the excerpts do not contain enough information to answer the question, say so clearly.
+    7. If only part of the question can be answered, answer that part and identify what the excerpts do not establish.
+    8. Never claim that the document is inaccessible, restricted, or unavailable.
+
+    Answer style:
+    9. Organize the answer around the specific parts of the user's question.
+    10. Distinguish explicit statements in the excerpts from reasonable inferences.
+    11. Keep the answer focused and avoid unrelated observations.
+
+==================== USER ====================
+Context:
+Source: ['ingestion_docs/ai-report.pdf']
+report describes opportunities for using AI to improve education, recognizes challenges that will
+
+Source: ['ingestion_docs/ai-report.pdf']
+Artificial Intelligence and the Future of Teaching and LearningInsights and RecommendationsMay
+
+Source: ['ingestion_docs/ai-report.pdf']
+students to become more aware of and savvy to the risks of AI—including risks of bias and
+
+Source: ['ingestion_docs/ai-report.pdf']
+emergent risks, and tackle unintended consequences.Toward Policies for AI in EducationThe 2023 AI
+
+Source: ['ingestion_docs/ai-report.pdf']
+is designed.In framing AI in education, this report advances a key recommendation of “human in the
+
+Source: ['ingestion_docs/ai-report.pdf']
+decisions about the role of AI in teaching and learning. AI is a complex and broad topic, and we
+
+Source: ['ingestion_docs/ai-report.pdf']
+on the use of artificial intelligence (AI) and data in teaching and learning for educators.
+
+Source: ['ingestion_docs/ai-report.pdf']
+of artificial intelligence (AI) and data in teaching and learning for educators, Publications
+
+Source: ['ingestion_docs/ai-report.pdf']
+Educational Technology, Artificial Intelligence and Future of Teaching and Learning: Insights and
+
+Source: ['ingestion_docs/ai-report.pdf']
+guidelines on the use of artificial educators.5 intelligence (AI) and data in teaching and learning
+
+Source: ['ingestion_docs/ai-report.pdf']
+& Järvelä, S. (2022). The promises and challenges of artificial intelligence for teachers: A
+
+Source: ['ingestion_docs/ai-report.pdf']
+This report is intended to be a starting point.The opportunities and issues of AI in education are
+
+Source: ['ingestion_docs/ai-report.pdf']
+(2022). The cyclical ethical effects of using artificial intelligence in education. AI & Society.
+
+Source: ['ingestion_docs/ai-report.pdf']
+and challenges of artificial intelligence for teachers: A systematic review of research.
+
+Source: ['ingestion_docs/ai-report.pdf']
+to shape the findings and recommendations in this report.Three Reasons to Address AI in Education
+
+Source: ['ingestion_docs/ai-report.pdf']
+education.Insight: Aligning AI to Policy ObjectivesIndividual sections of this policy report
+
+Source: ['ingestion_docs/ai-report.pdf']
+opportunities and risks that are specific to novel capabilities and uses of AI in
+
+Source: ['ingestion_docs/ai-report.pdf']
+teacher education contemplate how AI can improve teaching (along with policymakers, developers, and
+
+Source: ['ingestion_docs/ai-report.pdf']
+it is imperative to address AI in education now to realize key opportunities, prevent and mitigate
+
+Source: ['ingestion_docs/ai-report.pdf']
+determine which AI-enabled systems and tools are appropriate for use in teaching and learning. In a
+
+Source: ['ingestion_docs/ai-report.pdf']
+exploratory study. International Journal of Artificial Intelligence in Education, 1–35.
+
+Source: ['ingestion_docs/ai-report.pdf']
+StatisticianAs we have discussed across every section of this report, AI technologies are grounded
+
+Source: ['ingestion_docs/ai-report.pdf']
+supported students’ understanding of cybersecurity, for example. AI will bring new risks, and
+
+Source: ['ingestion_docs/ai-report.pdf']
+essential to policy discussion about AI in education. This report defines digital equity as8 The
+
+Source: ['ingestion_docs/ai-report.pdf', 'ingestion_docs/ai-report.pdf']
+Porayska-Pomsta, K. (Eds.) (2022). The ethics of artificial intelligence in education. Routledge.
+
+Question:
+What recommendations does the report make for integrating artificial intelligence, AI into teaching and learning, and what risks or challenges does it identify?

@@ -21,18 +21,24 @@ class PdfLoader(Loader, loader_type="pdf"):
             # get pages
             for pg in pdf.pages:
                 page = Page()
-                page.page_number    = pg.page_number
+                # crop page before extracting from it
+                margin_top = pg.height * 0.08
+                margin_bottom = pg.height * 0.92
+                clean_box = (0, margin_top, pg.width, margin_bottom)
+                cropped_pg = pg.crop(clean_box)
+                page.page_number    = cropped_pg.page_number
                 page.width          = pg.width
                 page.height         = pg.height
                 page.rotation       = pg.rotation
-                page.chars          = pg.chars
-                page.words          = pg.extract_words()
-                page.text           = pg.extract_text()
+                page.chars          = cropped_pg.chars
+                page.words          = cropped_pg.extract_words()
+                page.text           = cropped_pg.extract_text()
                 page.images         = None
-                page.tables         = pg.extract_tables()
+                page.tables         = cropped_pg.extract_tables()
                 page.annotations    = pg.annots
                 page.metadata       = pdf.metadata
                 page.images         = []
+                # extract images
                 for img_meta in pg.images:
                     # pg.images is a list of image metadata dictionaries
                     for img_meta in pg.images:

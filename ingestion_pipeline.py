@@ -8,6 +8,9 @@ import importlib
 from framework.helpers import discover, EXISTS
 from framework.base_classes import Document
 
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+
 config = {
         "wanted_model": "llama3.2",
         "wanted_mode": "stream",
@@ -73,6 +76,10 @@ def load_config():
 def ingest():
 
     global total_documents
+    splitter = RecursiveCharacterTextSplitter(
+            chunk_size=500,
+            chunk_overlap=0
+            )
 
     ingest_subfolder = "./ingestion_docs"
     # 1. Convert the folder path to a proper path object relative to project root
@@ -108,6 +115,8 @@ def ingest():
                     'chunks': total_chunks,
                     }
             docs.append(result)
+
+            big_para = ""
             
             try:
                 with doc.transaction():
@@ -130,10 +139,13 @@ def ingest():
                         paras = doc.parse_paras(page=page_number)
                         total_paras += len(paras)
                         for para in paras:
-                            chunks = doc.chunk(para)
-                            chunks = [doc.preprocess(chunk) for chunk in chunks]
-                            total_chunks += len(chunks)
-                            doc.store_and_embed_chunks(doc_id, chunks)
+                            para = re.sub(r"\.{3,}", " ", para)
+                            #chunks = doc.chunk(para)
+                            #chunks = splitter.split_text(para)
+                            #chunks = [doc.preprocess(chunk) for chunk in chunks]
+                            #total_chunks += len(chunks)
+                            #doc.store_and_embed_chunks(doc_id, chunks)
+                            big_para += para + "\n\n"
                     result['id'] = doc_id
                     result['status'] = 'ingested'
                     result['words'] = total_words
@@ -142,6 +154,9 @@ def ingest():
                     result['paras'] =  total_paras
                     result['chunks'] = total_chunks
                     json.dumps(result)
+                    chunks = splitter.split_text(big_para)
+                    doc.store_and_embed_chunks(doc_id, chunks)
+                    print(big_para)
             except Exception as e:
                 result['status'] = 'ingestion failed'
                 result['error'] = str(e)

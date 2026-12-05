@@ -251,12 +251,21 @@ class Document(ABC):
         for retriever in self.retrievers:
             if retriever['type'] == 'sparse':
                 cs_ordered_score1 = retriever['retriever'].retrieve(qchunk, doc_chunks)
-                #d = [o[1] for o in cs_ordered_score1 if o[0] == 271]
+                #d = [o[1] for o in cs_ordered_score1 if o[0] == 314]
                 #print(f"sparse ordered chunk {d}")
             if retriever['type'] == 'dense':
                 cs_ordered_score2 = retriever['retriever'].retrieve(qembed, doc_embeds, doc_chunks)
-                #d = [o[1] for o in cs_ordered_score2 if o[0] == 271]
+                #d = [o[1] for o in cs_ordered_score2 if o[0] == 314]
                 #print(f"dense ordered chunk {d}")
+
+        s = (310,311,312,313,314,315)
+        for rank, (cid, data) in enumerate(cs_ordered_score1, start=1):
+            if cid in s:
+                print(f"cid {cid} Sparse rank: {rank}")
+        for rank, (cid, data) in enumerate(cs_ordered_score2, start=1):
+            if cid in s:
+                print(f"cid {cid} Dense rank: {rank}")
+
         # rrf 
         # collect chunk ids from each retriever
         k = self.config["rrf_smoothing_param"]
@@ -269,12 +278,13 @@ class Document(ABC):
         for e in cs_ordered_score2:
             chunks.add((e[0],e[1]['doc_id']))
 
-
+        chunk_ids1 = set()
         rank_list = []
         #do rrf for chunks in both
         for cid in chunk_ids1 & chunk_ids2:
             r1 = [e for e, i in enumerate(cs_ordered_score1, start=1) if i[0] == cid][0]
             r2 = [e for e, i in enumerate(cs_ordered_score2, start=1) if i[0] == cid][0]
+            # calculate rrf
             rrf = 1.0/(k+r1) + 1.0/(k+r2)
             rank_list.append(
                     {'cid': cid,
@@ -304,6 +314,8 @@ class Document(ABC):
         _ = [r.update({'doc_id': chunk_map[r['cid']]}) for r in rank_list if r['cid'] in chunk_map]
         # sort the rakings of the chunks
         rank_list = sorted(rank_list, key=lambda d: d['rrf'], reverse=True )
+        #d = [o for o in rank_list if o['cid'] == 314]
+        #print(d)
         return rank_list
 
 class Loader(ABC):
