@@ -278,7 +278,7 @@ class Document(ABC):
         for e in cs_ordered_score2:
             chunks.add((e[0],e[1]['doc_id']))
 
-        chunk_ids1 = set()
+        #chunk_ids1 = set()
         rank_list = []
         #do rrf for chunks in both
         for cid in chunk_ids1 & chunk_ids2:
