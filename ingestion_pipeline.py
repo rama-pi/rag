@@ -12,7 +12,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 
 config = {
-        "wanted_model": "llama3.2",
+        "wanted_model": "gpt-oss:20b",
         "wanted_mode": "stream",
         "sparse_embedder": {
             "engine": "BM25",
@@ -77,7 +77,7 @@ def ingest():
 
     global total_documents
     splitter = RecursiveCharacterTextSplitter(
-            chunk_size=500,
+            chunk_size=600,
             chunk_overlap=0
             )
 

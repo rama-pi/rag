@@ -1,5 +1,5 @@
 {
-    "wanted_model": "llama3.2",
+    "wanted_model": "gpt-oss:20b",
     "wanted_mode": "stream",
     "sparse_embedder": {
         "engine": "BM25",

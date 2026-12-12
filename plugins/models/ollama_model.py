@@ -6,7 +6,7 @@ import ollama
 
 from framework.base_classes import Model
 
-class OllamaModel(Model, model_name="llama3.2", model_modes=['stream', 'nostream']):
+class OllamaModel(Model, model_name="gpt-oss:20b", model_modes=['stream', 'nostream']):
 # model adapter 
 # prompt_eval_count - The number of input tokens the model processed before it started generating an answer
 # eval_count - The number of output tokens the model generated.
@@ -19,14 +19,14 @@ class OllamaModel(Model, model_name="llama3.2", model_modes=['stream', 'nostream
         try:
             response = requests.post(
                 "http://localhost:11434/api/show",
-                json={"model": "llama3.2"
+                json={"model": "gpt-oss:20b"
                       }
                 )
             response.raise_for_status()
         except requests.RequestException as e:
             print(f"An exception {e} happened while getting {self.model_name} params")
         if response is not None:
-            self.context_size = response.json()['model_info']['llama.context_length']
+            self.context_size = response.json()['model_info']['gpt-oss.context_length']
     def ask(self, messages):
         answer = ''
         if self.model_mode == 'stream':

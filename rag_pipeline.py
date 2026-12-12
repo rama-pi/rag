@@ -12,7 +12,7 @@ AGENT_INT_ASK = 1
 AGENT_DOC_ASK = 2
 
 config = {
-    "wanted_model": "llama3.2",
+    "wanted_model": "gpt-oss:20b",
     "wanted_mode": "stream",
     "sparse_embedder": {
         "engine": "BM25",
@@ -56,6 +56,9 @@ def make_prompt(question, context):
     If the context is insufficient, say so clearly.
     Do not invent facts or use outside knowledge.
     Keep the answer relevant to the question.
+    Preserve the scope and qualifications of statements
+    in the supplied context. Do not generalize beyond
+    what the source explicitly states.
     """
 
     retrieved_context = "\n\n".join(
@@ -219,7 +222,8 @@ def main():
     m = model(config["wanted_model"], config["wanted_mode"])
     a = Agent(m)
 
-    query = "What recommendations does the report make for integrating artificial intelligence into teaching and learning, and what risks or challenges does it identify?"
+    #query = "What recommendations does the report make for integrating artificial intelligence into teaching and learning, and what risks or challenges does it identify?"
+    query="What dental benefits are available under the 2027 Aetna Medicare Signature Extra plan, including preventive and comprehensive services, annual allowances, and network restrictions?"
 
     # open None Doc to get API access
     doc = Document.open(None, config)
@@ -241,6 +245,8 @@ def main():
                  'creation_date': [metadata['CreationDate']],
                  }
                 )
+    #get chunk 18
+    #c_18 = [c for c in chunks if c['cid'] == 18]
     #dedup chunks
     deduped_chunks = []
     for od in chunks:
@@ -257,6 +263,11 @@ def main():
     #stage: generation
     #for d in deduped_chunks[:config['top_n']]:
     #    print(f"id {d['cid']} chunk {d['chunk']} rrf {d['rrf']}")
+    #for i, c in enumerate(deduped_chunks):
+    #    if c['cid'] == 17:
+    #        deduped_chunks.insert(i+1,c_18[0])
+    #        break
+
     for rank, item in enumerate(deduped_chunks[:25], start=1):
         print(f"Rank: {rank}")
         print(item)
