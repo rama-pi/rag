@@ -231,7 +231,6 @@ class Document(ABC):
             self.storer.store_vector(chunk_id, embedding.embeddings[0])
         return
     @abstractmethod
-    #def retrieve(self, qchunk: str, top_n: int):
     def retrieve(self, qchunk: str):
         '''
         pass
@@ -247,24 +246,13 @@ class Document(ABC):
             if name == "nomic-embed-text":
                 qembed = embedder.embed(qchunk)['embeddings'][0]
         # call each type retriever, each returns a score against the query chunk
-        # sample - (76, {'doc_id': 2, 'chunk': 'structured time off', 'score': np.float64(0.5282631251780844)}),
+        # and get (<chunk_id>, {'doc_id': <doc_id>, 'chunk': <chunk>, 'score': <np.float64)}), ...
         for retriever in self.retrievers:
             if retriever['type'] == 'sparse':
                 cs_ordered_score1 = retriever['retriever'].retrieve(qchunk, doc_chunks)
-                #d = [o[1] for o in cs_ordered_score1 if o[0] == 314]
-                #print(f"sparse ordered chunk {d}")
             if retriever['type'] == 'dense':
                 cs_ordered_score2 = retriever['retriever'].retrieve(qembed, doc_embeds, doc_chunks)
-                #d = [o[1] for o in cs_ordered_score2 if o[0] == 314]
-                #print(f"dense ordered chunk {d}")
 
-        s = (310,311,312,313,314,315)
-        for rank, (cid, data) in enumerate(cs_ordered_score1, start=1):
-            if cid in s:
-                print(f"cid {cid} Sparse rank: {rank}")
-        for rank, (cid, data) in enumerate(cs_ordered_score2, start=1):
-            if cid in s:
-                print(f"cid {cid} Dense rank: {rank}")
 
         # rrf 
         # collect chunk ids from each retriever
@@ -314,8 +302,6 @@ class Document(ABC):
         _ = [r.update({'doc_id': chunk_map[r['cid']]}) for r in rank_list if r['cid'] in chunk_map]
         # sort the rakings of the chunks
         rank_list = sorted(rank_list, key=lambda d: d['rrf'], reverse=True )
-        #d = [o for o in rank_list if o['cid'] == 314]
-        #print(d)
         return rank_list
 
 class Loader(ABC):
@@ -447,18 +433,6 @@ class Storer(ABC):
         pass
     def transaction(self):
         pass
-    '''
-    @abstractmethod
-    def begin(self):
-        # begin a transaction
-        pass
-    def finalize(self):
-        # commit a transaction
-        pass
-    def abort(self):
-        # abort a transaction
-        pass
-    '''
     def __init_subclass__(cls, storage_type=None, **kwargs):
         super().__init_subclass__(**kwargs)
         cls.storage_name = storage_type

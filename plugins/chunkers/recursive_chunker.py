@@ -48,25 +48,38 @@ Future improvements:
 #separators = ["\n\n", "\n", ". ", " "]
 #separators = ["\n\n", "\n", ". "]
 #separators = ["\n\n", "\n"]
-separators = [", "]
-chunk_size = 100
-chunk_overlap = 0
-threshold = 50
+#separators = [", "]
+separators = []
+chunk_size = 600 #100
+chunk_overlap = 100 # 0
+threshold = 0 # 50
 
+# take a str & chunk size
+# return chunks
 def chunk_keep_full_word(s, l):
     chunks = []
     current_chunk = ""
 
     for w in s.split(" "):
+        # for each word
         # Look ahead: See if current chunk + new word + a space exceeds the limit
         if len(current_chunk) + len(w) + 1  <= l:
             current_chunk += w + " "
         else:
             if current_chunk:  # Avoid appending an empty string on the first pass
                 chunks.append(current_chunk.strip())  # .strip() removes trailing spaces
-            current_chunk = w + " "
+                # if ovelap true take some part of current chunk into next chunk
+                if chunk_overlap:
+                    start = max(0, len(current_chunk) - 100)
+                    while start > 0 and not current_chunk[start - 1].isspace():
+                        start -= 1
+                    overlap_chunk = current_chunk[start:]
+                    if overlap_chunk and  not overlap_chunk[-1].isspace():
+                        overlap_chunk += ' '
+            current_chunk = overlap_chunk + w + " "
 
     if current_chunk:
+        # if last chunk not empty
         chunks.append(current_chunk.strip())
 
     return chunks
@@ -98,13 +111,3 @@ class RecursiveChunker(Chunker, chunker_type='recursive'):
                     overlap = chunks[i-1][start:]
                     chunks[i]= overlap + " " + chunks[i]
         return chunks
-
-'''
-# module test
-c = RecursiveChunker(chunker_type='recursive')
-chunks = c.chunk(seg)
-for i,c in enumerate(chunks,1):
-    print(f'Chunk {i}')
-    print(c)
-    print(len(c), ' ','-' * 40)
-'''

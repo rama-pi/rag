@@ -8,13 +8,12 @@ class EnhancedSimilarityRetriever(Retriever, retriever_name="enhanced_similarity
 
         '''
             calculate cosine similarity between given 2 chunks.
-            normally one is stored chunk of docs, other is query chunk.
+            normally one is stored chunk of a doc, other is query chunk.
             return N ranked chunks using vocabulary-frequency vectors and cosine similarity.
         '''
-    #def retrieve(self, qchunk: str, chunks: list, top_n: int):
     def retrieve(self, qchunk: str, chunks: list):
         d = {}
-        # get cosine pair
+        # get cosine for each pair
         for (chunk_id, doc_id, chunk) in chunks:
             cos_sim =  calculate_enhanced_similarity(qchunk, chunk)
             d[chunk_id] = {
@@ -22,17 +21,9 @@ class EnhancedSimilarityRetriever(Retriever, retriever_name="enhanced_similarity
                     "chunk": chunk,
                     "score": cos_sim
                     }
+        # sort cs in descending order
         sorted_retrievals = sorted(
                 d.items(), key=lambda item: item[1]['score'], reverse=True
         )
-
-        for t in sorted_retrievals:
-            if (
-                    "urgency" in t[1]['chunk']
-                    #"First AI may enable achieving" in t[1]['chunk'] or
-                    #"Second urgency and importance" in t[1]['chunk'] or
-                    #"Third urgency arises because" in t[1]['chunk']
-                ):
-                print(f"found {t[1]['chunk']} in {t[0]} with {t[1]['score']}")
-        #[(chunk_id, {'doc_id': , 'chunk': , 'score': }), ...]
+        #[(<chunk_id>, {'doc_id': < >, 'chunk': < >, 'score': < >}), ...]
         return sorted_retrievals

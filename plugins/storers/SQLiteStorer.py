@@ -242,34 +242,3 @@ class SQLiteStorer(Storer, storage_type="sqlite"):
         # add distance to rows 
         rows = [rows[i]+(result[1],) for i, result in enumerate(results)]
         return rows
-    '''
-    def store(self, doc_id: int, chunks: list, store_vecs: list):
-        with self.db_conn:
-            for i in range(len(chunks)):
-                self.cur.execute(
-                        """
-                        INSERT INTO chunks (doc_id, chunk) VALUES (:doc_id, :chunk)
-                        """,
-                        {"doc_id": doc_id,
-                         "chunk": chunks[i]
-                         }
-                        )
-                generated_id = self.cur.lastrowid
-
-                vector_len = len(store_vecs.embeddings[i])
-                vector_bytes = struct.pack(f"{vector_len}f", *store_vecs.embeddings[i])
-                self.cur.execute(
-                        """
-                        INSERT INTO vec_chunks (chunk_id, embedding) VALUES (:id, :emb)
-                        """
-                        ,
-                        {"id": generated_id, "emb": vector_bytes
-                         }
-                        )
-        return
-            """
-            SELECT chunk_id, doc_id, chunk from chunks WHERE (:doc_id IS NULL OR doc_id = :doc_id)
-            """,
-
-    '''
-

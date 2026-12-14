@@ -166,7 +166,7 @@ def preprocess_text(text):
 
     lemmatized_words = []
     for token in doc:
-        if token.is_stop or token.is_punct:
+        if token.is_stop or token.is_punct or token.is_space:
             continue
         lemmatized_words.append(token.lemma_)
 
@@ -178,8 +178,9 @@ def calculate_enhanced_similarity(text1, text2):
     words2, phrases2 = preprocess_text(text2)
 
     # Expand with synonyms
-    words1_expanded = expand_with_synonyms(words1, phrases1)
-    words2_expanded = expand_with_synonyms(words2, phrases2)
+    words1_expanded = words1 # expand_with_synonyms(words1, phrases1) spacCy introducing ' ' causing issues
+    words2_expanded = words2 # expand_with_synonyms(words2, phrases2) spacCy introducing ' ' causing issues
+
 
     # Count word frequencies
     freq1 = Counter(words1_expanded)

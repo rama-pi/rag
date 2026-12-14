@@ -8,8 +8,6 @@ import importlib
 from framework.helpers import discover, EXISTS
 from framework.base_classes import Document
 
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-
 
 config = {
         "wanted_model": "gpt-oss:20b",
@@ -76,10 +74,6 @@ def load_config():
 def ingest():
 
     global total_documents
-    splitter = RecursiveCharacterTextSplitter(
-            chunk_size=600,
-            chunk_overlap=0
-            )
 
     ingest_subfolder = "./ingestion_docs"
     # 1. Convert the folder path to a proper path object relative to project root
@@ -154,9 +148,8 @@ def ingest():
                     result['paras'] =  total_paras
                     result['chunks'] = total_chunks
                     json.dumps(result)
-                    chunks = splitter.split_text(big_para)
+                    chunks = doc.chunk(big_para)
                     doc.store_and_embed_chunks(doc_id, chunks)
-                    print(big_para)
             except Exception as e:
                 result['status'] = 'ingestion failed'
                 result['error'] = str(e)
@@ -170,9 +163,6 @@ def ingest():
         else:
             continue
     
-    #for doc in docs:
-    #    print(doc)
-
     # visualize ingestion
     with open("visualize_store.bash", "r") as f:
         sql_script = f.read()
