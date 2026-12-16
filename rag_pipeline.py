@@ -222,8 +222,8 @@ def main():
     m = model(config["wanted_model"], config["wanted_mode"])
     a = Agent(m)
 
-    #query = "What recommendations does the report make for integrating artificial intelligence into teaching and learning, and what risks or challenges does it identify?"
-    query="What dental benefits are available under the 2027 Aetna Medicare Signature Extra plan, including preventive and comprehensive services, annual allowances, and network restrictions?"
+    query = "What recommendations does the report make for integrating artificial intelligence into teaching and learning, and what risks or challenges does it identify?"
+    #query="What dental benefits are available under the 2027 Aetna Medicare Signature Extra plan, including preventive and comprehensive services, annual allowances, and network restrictions?"
 
     # open None Doc to get API access
     doc = Document.open(None, config)
@@ -260,9 +260,10 @@ def main():
         if not added:
             deduped_chunks.append(od)
     #stage: generation
-    print(f"Question asked - {query}")
-    print(f"RAG reply -  ")
+    print(f"Question asked - \033[3m{query}\033[0m")
+    print(f"RAG reply - \033[32m ")
     a.ask(AGENT_DOC_ASK, query, deduped_chunks[:config['top_n']])
+    print(f"\033[0m")
 
 if __name__ == "__main__":
     main()

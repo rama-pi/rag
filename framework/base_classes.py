@@ -203,17 +203,12 @@ class Document(ABC):
         pass
     @abstractmethod
     def store_chunks(self, doc_id: int, chunks: list):
-        '''
-        pass
-        '''
         return self.storer.store_chunks(doc_id, chunks)
     @abstractmethod
     def get_chunks(self, doc_id: int | None = None, chunk_id: int | None = None):
-        '''
-        pass
-        '''
         return self.storer.get_chunks(doc_id, chunk_id)
-
+    def get_chunks_with_vectors(self, doc_id: int | None = None):
+        return self.storer.get_chunks_with_vectors(doc_id)
     @abstractmethod
     def store_and_embed_chunks(self, doc_id: int, chunks: list):
         # store chunks, make embedding (dense) per chunk, store chunk's embedding
@@ -232,15 +227,12 @@ class Document(ABC):
         return
     @abstractmethod
     def retrieve(self, qchunk: str):
-        '''
-        pass
-        '''
         qembed = None
-        # retrieve all chunks
-        # [(chunk_id, doc_id, chunk), (chunk_id, doc_id, chunk)]
-        doc_chunks = self.storer.get_chunks()
-        # retrieve all nomic embeddings
-        doc_embeds = self.storer.get_vectors()
+        # retrieve all chunks and their embeddings
+        get_chunks_embeds = self.get_chunks_with_vectors()  # [ (chunk_id, doc_id, chunk, unpacked embedding), ... ]
+        doc_chunks = [i[:3] for i in get_chunks_embeds]
+        doc_embeds = [i[3] for i in get_chunks_embeds]
+
         # dense embed the qchunk
         for name,embedder in self.embedders.items():
             if name == "nomic-embed-text":
@@ -431,6 +423,10 @@ class Storer(ABC):
     @abstractmethod
     def get_vectors(self):
         pass
+    @abstractmethod
+    def get_chunks_with_vectors(self, doc_id: int | None = None):
+        pass
+
     def transaction(self):
         pass
     def __init_subclass__(cls, storage_type=None, **kwargs):

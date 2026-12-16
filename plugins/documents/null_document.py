@@ -56,13 +56,13 @@ class NullDocument(Document, document_type='null'):
         pass
     def store_and_embed_chunks(self, doc_id: int, chunks: list):
         pass
+    '''
+    def get_chunks_with_vectors(self, doc_id: int | None = None):
+        pass
+    '''
 
-    '''
-        Allowed on none document
-    '''
     #def retrieve(self, chunk: str, top_n: int):
     def retrieve(self, chunk: str):
-        #return super().retrieve(chunk, top_n)
         return super().retrieve(chunk)
 
 

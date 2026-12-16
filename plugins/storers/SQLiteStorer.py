@@ -242,3 +242,27 @@ class SQLiteStorer(Storer, storage_type="sqlite"):
         # add distance to rows 
         rows = [rows[i]+(result[1],) for i, result in enumerate(results)]
         return rows
+    def get_chunks_with_vectors(self, doc_id: int | None = None):
+        #[ (chunk_id, doc_id, chunk, unpacked embedding), ... ]
+        results = self.cur.execute(
+        """
+        SELECT  c.chunk_id,
+        c.doc_id,
+        c.chunk,
+        v.vec_len,
+        v.embedding
+        FROM chunks AS c
+        JOIN vec_chunks AS v
+        ON c.chunk_id = v.chunk_id
+        WHERE (:doc_id IS NULL OR c.doc_id = :doc_id)
+        ORDER BY c.chunk_id
+        """
+        ,
+        {"doc_id":doc_id}
+        ).fetchall()
+        return [
+                (i[0],i[1],i[2],struct.unpack(f"{i[3]}f", i[4])) for i in results
+        ]
+
+
+

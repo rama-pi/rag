@@ -56,6 +56,8 @@ class PdfDocument(Document, document_type='pdf'):
         return super().store_chunks(doc_id, chunks)
     def get_chunks(self, doc_id: int | None = None, chunk_id: int | None = None):
         return super().get_chunks(doc_id, chunk_id)
+    def get_chunks_with_vectors(self, doc_id: int | None = None):
+        return super().get_chunks_with_vectors(doc_id)
     def embed(self, chunk: list):
         embeddings = {} # key = embed model value = embedding/s
         for name,embedder in self.embedders.items():
