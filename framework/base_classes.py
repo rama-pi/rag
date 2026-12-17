@@ -204,7 +204,6 @@ class Document(ABC):
     @abstractmethod
     def store_chunks(self, doc_id: int, chunks: list):
         return self.storer.store_chunks(doc_id, chunks)
-    @abstractmethod
     def get_chunks(self, doc_id: int | None = None, chunk_id: int | None = None):
         return self.storer.get_chunks(doc_id, chunk_id)
     def get_chunks_with_vectors(self, doc_id: int | None = None):

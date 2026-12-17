@@ -260,7 +260,7 @@ def main():
         if not added:
             deduped_chunks.append(od)
     #stage: generation
-    print(f"Question asked - \033[3m{query}\033[0m")
+    print(f"Question asked - \033[31m{query}\033[0m")
     print(f"RAG reply - \033[32m ")
     a.ask(AGENT_DOC_ASK, query, deduped_chunks[:config['top_n']])
     print(f"\033[0m")
