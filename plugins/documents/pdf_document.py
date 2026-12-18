@@ -54,8 +54,6 @@ class PdfDocument(Document, document_type='pdf'):
         return self.chunker.chunk(segment)
     def store_chunks(self, doc_id: int, chunks: list):
         return super().store_chunks(doc_id, chunks)
-    def get_chunks(self, doc_id: int | None = None, chunk_id: int | None = None):
-        return super().get_chunks(doc_id, chunk_id)
     def get_chunks_with_vectors(self, doc_id: int | None = None):
         return super().get_chunks_with_vectors(doc_id)
     def embed(self, chunk: list):
