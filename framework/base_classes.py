@@ -222,7 +222,6 @@ class Document(ABC):
             #store embedding
             self.storer.store_vector(chunk_id, embedding.embeddings[0])
         return
-    @abstractmethod
     def retrieve(self, qchunk: str):
         qembed = None
         # retrieve all chunks and their embeddings
