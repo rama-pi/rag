@@ -403,6 +403,7 @@ class Storer(ABC):
     @abstractmethod
     def store_document(self, document_name: str, metadata: str, file_content_hash: str):
         pass
+    @abstractmethod
     def get_document(self, doc_id):
         pass
     @abstractmethod
