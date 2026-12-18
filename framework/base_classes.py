@@ -207,7 +207,6 @@ class Document(ABC):
         return self.storer.get_chunks(doc_id, chunk_id)
     def get_chunks_with_vectors(self, doc_id: int | None = None):
         return self.storer.get_chunks_with_vectors(doc_id)
-    @abstractmethod
     def store_and_embed_chunks(self, doc_id: int, chunks: list):
         # store chunks, make embedding (dense) per chunk, store chunk's embedding
         # model name of the embedder
