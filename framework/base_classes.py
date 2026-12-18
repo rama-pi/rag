@@ -412,6 +412,7 @@ class Storer(ABC):
     @abstractmethod
     def get_chunks(self, doc_id: int | None = None):
         pass
+    @abstractmethod
     def store_vector(self, chunk_id: int, vec: list) -> None:
         pass
     @abstractmethod
