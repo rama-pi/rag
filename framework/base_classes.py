@@ -195,7 +195,6 @@ class Document(ABC):
     @abstractmethod
     def store_document(self, document_name: str, mdata: str, fhash: str):
         pass
-    @abstractmethod
     def get_document(self, doc_id : int):
         return self.storer.get_document(doc_id)
     @abstractmethod
