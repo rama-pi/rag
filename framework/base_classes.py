@@ -425,6 +425,7 @@ class Storer(ABC):
     def get_chunks_with_vectors(self, doc_id: int | None = None):
         pass
 
+    @abstractmethod
     def transaction(self):
         pass
     def __init_subclass__(cls, storage_type=None, **kwargs):
