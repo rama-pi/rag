@@ -10,35 +10,51 @@ class NullDocument(Document, document_type='null'):
     def load(self, path: str|Path):
         raise NotImplementedError("Operation not supported by NullDocument")
     def transaction(self):
-        pass
+        raise NotImplementedError("Operation not supported by NullDocument")
+        
     def dump_words(self, page: int):
-        pass
+        raise NotImplementedError("Operation not supported by NullDocument")
+        
     def parse_words(self, page: int):
-        pass
+        raise NotImplementedError("Operation not supported by NullDocument")
+        
     def dump_lines(self, page: int):
-        pass
+        raise NotImplementedError("Operation not supported by NullDocument")
+        
     def parse_lines(self, page: int):
-        pass
+        raise NotImplementedError("Operation not supported by NullDocument")
+        
     def dump_paras(self, page: int):
-        pass
+        raise NotImplementedError("Operation not supported by NullDocument")
+        
     def parse_paras(self, page: int):
-        pass
+        raise NotImplementedError("Operation not supported by NullDocument")
+        
     def get_page_numbers(self):
-        pass
+        raise NotImplementedError("Operation not supported by NullDocument")
+        
     def dump_pages(self):
-        pass
+        raise NotImplementedError("Operation not supported by NullDocument")
+        
     def preprocess(self, chunk: str):
-        pass
+        raise NotImplementedError("Operation not supported by NullDocument")
+        
     def get_file_meta(self):
-        pass
+        raise NotImplementedError("Operation not supported by NullDocument")
+        
     def get_file_hash(self):
-        pass
+        raise NotImplementedError("Operation not supported by NullDocument")
+        
     def store_document(self, document_name: str, mdata: str, fhash: str):
-        pass
+        raise NotImplementedError("Operation not supported by NullDocument")
+        
     def chunk(self, segment: str):
-        pass
+        raise NotImplementedError("Operation not supported by NullDocument")
+        
     def store_chunks(self, doc_id: int, chunks: list):
-        pass
+        raise NotImplementedError("Operation not supported by NullDocument")
+        
     def store_and_embed_chunks(self, doc_id: int, chunks: list):
-        pass
+        raise NotImplementedError("Operation not supported by NullDocument")
+        
 
