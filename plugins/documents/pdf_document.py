@@ -1,12 +1,5 @@
 from pathlib import Path
-import struct
-
 from framework.base_classes import Document
-from framework.base_classes import Loader
-from framework.base_classes import Parser
-from framework.base_classes import Chunker
-from framework.base_classes import Embedder
-from framework.base_classes import Storer
 
 
 class PdfDocument(Document, document_type='pdf'):
@@ -37,7 +30,7 @@ class PdfDocument(Document, document_type='pdf'):
     def get_page_numbers(self):
         return [page.page_number for page in self.pages]
     def dump_pages(self):
-        self.parser.dump_pages(self.pages-1)
+        self.parser.dump_pages(self.pages)
 
 
     def preprocess(self, chunk: str):
@@ -55,11 +48,6 @@ class PdfDocument(Document, document_type='pdf'):
     def embed(self, chunk: list):
         embeddings = {} # key = embed model value = embedding/s
         for name,embedder in self.embedders.items():
-            embeddings[name] = embedder.embed(chunks)
+            embeddings[name] = embedder.embed(chunk)
         return embeddings
 
-
-    def store_and_embed_chunks(self, doc_id: int, chunks: list):
-        return super().store_and_embed_chunks(doc_id, chunks)
-    def retrieve(self, qchunk: str, top_n: int):
-        return super().retrieve(qchunk, top_n)
