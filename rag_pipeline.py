@@ -229,7 +229,7 @@ def main():
     doc = Document.open(None, config)
     #query = expand_query(query)
     # if 1 or more retrievers, get rrf
-    rrf_result = doc.retrieve(query)
+    rrf_result = doc.retrieve(qchunk=query)
 
     # build prompt
     chunks = []
