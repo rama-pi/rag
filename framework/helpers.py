@@ -1,4 +1,4 @@
-import os, sys, json, re, string, importlib
+import os, re, string, importlib
 from pathlib import Path
 
 
@@ -69,11 +69,6 @@ def get_same_synset_alternatives(phrase):
     }
 
 def expand_query(query: str):
-    if not getattr(expand_query, 'printed', False):
-        print("func 2 - expand_query")
-        expand_query.printed = True
-
-    expanded_phrases = []
 
     nlp = spacy.load("en_core_web_sm")
     query_doc = nlp(query)
@@ -84,10 +79,6 @@ def expand_query(query: str):
         if len([token for token in chunk if not token.is_stop]) >= 2
     ]
 
-    for phrase in query_phrases:
-        result = get_same_synset_alternatives(phrase)
-        expanded_phrases.extend(result["alternatives"])
-
     expanded_query = query
     for phrase in query_phrases:
         result = get_same_synset_alternatives(phrase)
@@ -97,7 +88,6 @@ def expand_query(query: str):
             replacement = phrase + ", " + ", ".join(alternatives)
             expanded_query = expanded_query.replace(phrase, replacement, 1)
 
-    print(f"expanded query = {expanded_query}")
     return expanded_query
 
 def expand_with_synonyms(words, noun_phrases):
@@ -139,9 +129,12 @@ def remove_unwanted(chunk: str):
     return chunk
 
 def cosine_similarity(vector1, vector2):
-    return np.dot(vector1, vector2) / (
-        np.linalg.norm(vector1) * np.linalg.norm(vector2)
-    )
+    denominator = np.linalg.norm(vector1) * np.linalg.norm(vector2)
+
+    if denominator == 0:
+        return 0.0
+
+    return np.dot(vector1, vector2) / denominator
 
 def get_synonyms(word):
 
@@ -174,20 +167,15 @@ def preprocess_text(text):
 
 def calculate_enhanced_similarity(text1, text2):
     # Preprocess both texts
-    words1, phrases1 = preprocess_text(text1)
-    words2, phrases2 = preprocess_text(text2)
-
-    # Expand with synonyms
-    words1_expanded = words1 # expand_with_synonyms(words1, phrases1) spacCy introducing ' ' causing issues
-    words2_expanded = words2 # expand_with_synonyms(words2, phrases2) spacCy introducing ' ' causing issues
-
+    words1, _ = preprocess_text(text1)
+    words2, _ = preprocess_text(text2)
 
     # Count word frequencies
-    freq1 = Counter(words1_expanded)
-    freq2 = Counter(words2_expanded)
+    freq1 = Counter(words1)
+    freq2 = Counter(words2)
 
     # Create a set of all unique words
-    unique_words = set(freq1.keys()).union(set(freq2.keys()))
+    unique_words = set(freq1) | set(freq2)
 
     # Create frequency vectors
     vector1 = [freq1[word] for word in unique_words]
@@ -227,7 +215,6 @@ def discover(plugin_subfolder: str):
         full_module_name = f"{package_prefix}.{module_file_name}"
 
         try:
-            #print(f"[Framework] Dynamically loading plugin: {full_module_name}")
             importlib.import_module(full_module_name)
         except Exception as e:
             print(f"[Framework Error] Failed to load plugin {full_module_name}: {e}")
