@@ -1,12 +1,10 @@
-import os, sys, json, re, string 
-from datetime import datetime
+import os
 import ctypes
 from contextlib import contextmanager
 import traceback
+import struct
 
 from framework.base_classes import Storer
-import struct
-import ollama
 
 # 1. Path to  custom dylib for FTS support
 custom_sqlite_path = "/Users/rama-mac/CODE/sqlite/libsqlite3.dylib"
@@ -128,7 +126,7 @@ class SQLiteStorer(Storer, storage_type="sqlite"):
                 """
                 )
         return True
-    def store_document(self, document_name: str, metadata: str, file_content_hash: str) -> int:
+    def store_document(self, document_name: str, metadata: str, file_content_hash: str) -> int|None:
         # store doc, ret doc ID
         row = self.cur.execute(
             """
@@ -154,7 +152,7 @@ class SQLiteStorer(Storer, storage_type="sqlite"):
                     "doc_id": doc_id,
                 }
                 ).fetchone()
-        # [(document_id, filename, metadata, file_content_hash)]
+        # (document_id, filename, metadata, file_content_hash) or None
         return row
     def store_chunk(self, doc_id: int, chunk: str) -> int:
         # store chunk, ret chunk id
@@ -170,8 +168,8 @@ class SQLiteStorer(Storer, storage_type="sqlite"):
         # chunk_id
         return generated_id
     def get_chunks(self, doc_id: int | None = None, chunk_id: int |None=None):
-        # ret chunks of doc_id doc
-        # or all chunks of all docs if doc_id None
+        # Retrieve chunks filtered by doc_id and/or chunk_id.
+        # If both are None, retrieve all chunks.
         rows = self.db_conn.execute(
             """
             SELECT chunk_id, doc_id, chunk FROM chunks
@@ -199,8 +197,7 @@ class SQLiteStorer(Storer, storage_type="sqlite"):
                 "emb":vector_bytes
                 }
             )
-        return None
-    def get_vector(self, chunk_id: int) -> list:
+    def get_vector(self, chunk_id: int) -> tuple[float, ...]:
         packed_vec = self.cur.execute(
                 """
                 SELECT vec_len, embedding FROM vec_chunks WHERE chunk_id = :chunk_id
@@ -208,18 +205,20 @@ class SQLiteStorer(Storer, storage_type="sqlite"):
                 {"chunk_id": chunk_id
                  }
                 ).fetchone()
+        if packed_vec is None:
+            raise KeyError(f"No embedding found for chunk_id {chunk_id}")
         unpacked_vec = struct.unpack(f"{packed_vec[0]}f", packed_vec[1])
         return unpacked_vec
     def get_vectors(self):
-        l = []
+        vectors = []
         packed_vecs = self.cur.execute(
                 """
                 SELECT vec_len, embedding FROM vec_chunks
                 """
                 ).fetchall()
         for packed_vec in packed_vecs:
-            l.append(struct.unpack(f"{packed_vec[0]}f", packed_vec[1]))
-        return l
+            vectors.append(struct.unpack(f"{packed_vec[0]}f", packed_vec[1]))
+        return vectors
     def query(self, query_vec: list):
         results = self.db_conn.execute(
                 """
