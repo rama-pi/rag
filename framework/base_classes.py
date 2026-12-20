@@ -1,7 +1,5 @@
 from abc import ABC, abstractmethod
 from pathlib import Path
-from builtins import RuntimeError
-import json
 
 class Page():
     def __init__(self):
@@ -34,14 +32,12 @@ class Model(ABC):
 
 class Document(ABC):
     registry = {}
-    band_aids = ' getting empty chunks - fix needed - for now band-aid there'
 
     def __init_subclass__(cls, document_type=None, **kwargs):
-        # this runs earlier that __init__
-        super.__init_subclass__(**kwargs)
+        # this runs earlier than __init__
+        super().__init_subclass__(**kwargs)
         cls.document_type = document_type
         Document.registry[document_type] = cls
-        print(f"Band-aids in Document {cls.band_aids}")
 
     def __init__(self, config: dict):
         self.loader = None
@@ -55,16 +51,16 @@ class Document(ABC):
 
         # Loader
         loader_type = config['loader_type']
-        if Loader.registry[loader_type]:
+        if Loader.registry.get(loader_type):
             self.loader = Loader.registry[loader_type](loader_type=loader_type)
         else:
             raise RuntimeError(
-                    f"No loaddr plugin registered as {loader_type}"
+                    f"No loader plugin registered as {loader_type}"
                     )
 
         # Parser
         parser_type = config['parser_type']
-        if Parser.registry[parser_type]:
+        if Parser.registry.get(parser_type):
             self.parser = Parser.registry[parser_type](parser_type = parser_type)
         else:
             raise RuntimeError(
@@ -72,7 +68,7 @@ class Document(ABC):
                     )
         # preprocessor
         preprocessor_type = config["preprocessor_type"]
-        if PreProcessor.registry[preprocessor_type]:
+        if PreProcessor.registry.get(preprocessor_type):
             self.preprocessor = PreProcessor.registry[preprocessor_type](preprocessor_type=preprocessor_type)
         else:
             raise RuntimeError(
@@ -81,7 +77,7 @@ class Document(ABC):
 
         # Chunker
         chunker_type = config['chunker_type']
-        if Chunker.registry[chunker_type]:
+        if Chunker.registry.get(chunker_type):
             self.chunker = Chunker.registry[chunker_type](chunker_type=chunker_type)
         else:
             raise RuntimeError(
@@ -89,14 +85,14 @@ class Document(ABC):
                     )
         # Embedders
         engine = config["sparse_embedder"]["engine"]
-        if Embedder.registry[engine]:
+        if Embedder.registry.get(engine):
             self.embedders[engine] = Embedder.registry[engine](engine)
         else:
             raise RuntimeError(
                     f"No embedder registered as {engine}"
                     )
         model_name = config["dense_embedder"]["model_name"]
-        if Embedder.registry[model_name]:
+        if Embedder.registry.get(model_name):
             self.embedders[model_name] = Embedder.registry[model_name](model_name)
         else:
             raise RuntimeError(
@@ -104,7 +100,7 @@ class Document(ABC):
                     )
         # Storer
         storage_type = config['storage_type']
-        if Storer.registry[storage_type]:
+        if Storer.registry.get(storage_type):
             self.storer = Storer.registry[storage_type](storage_type=storage_type, db_collection=config['storage_name'])
         else:
             raise RuntimeError(
@@ -113,7 +109,7 @@ class Document(ABC):
         # Retrievers
         retrievers = config["cosine_similarity_retrievers"]
         for retriever in retrievers:
-            if Retriever.registry[retriever['name']]:
+            if Retriever.registry.get(retriever['name']):
                 self.retrievers.append({
                     'retriever':Retriever.registry[retriever['name']](retriever_name=retriever['name']),
                     'type':retriever['type']
@@ -125,7 +121,7 @@ class Document(ABC):
 
 
     @classmethod
-    def open(cls, path: str|Path, config: dict):
+    def open(cls, path: str|Path|None, config: dict):
 
         """
             support of doc type None for access to api
@@ -200,9 +196,9 @@ class Document(ABC):
     @abstractmethod
     def chunk(self, segment: str):
         pass
-    @abstractmethod
     def store_chunks(self, doc_id: int, chunks: list):
-        return self.storer.store_chunks(doc_id, chunks)
+        for chunk in chunks:
+            self.storer.store_chunk(doc_id, chunk)
     def get_chunks(self, doc_id: int | None = None, chunk_id: int | None = None):
         return self.storer.get_chunks(doc_id, chunk_id)
     def get_chunks_with_vectors(self, doc_id: int | None = None):
@@ -223,16 +219,14 @@ class Document(ABC):
             self.storer.store_vector(chunk_id, embedding.embeddings[0])
         return
     def retrieve(self, qchunk: str):
-        qembed = None
         # retrieve all chunks and their embeddings
         get_chunks_embeds = self.get_chunks_with_vectors()  # [ (chunk_id, doc_id, chunk, unpacked embedding), ... ]
         doc_chunks = [i[:3] for i in get_chunks_embeds]
         doc_embeds = [i[3] for i in get_chunks_embeds]
 
         # dense embed the qchunk
-        for name,embedder in self.embedders.items():
-            if name == "nomic-embed-text":
-                qembed = embedder.embed(qchunk)['embeddings'][0]
+        model_name = self.config["dense_embedder"]["model_name"]
+        qembed = self.embedders[model_name].embed(qchunk)['embeddings'][0]
         # call each type retriever, each returns a score against the query chunk
         # and get (<chunk_id>, {'doc_id': <doc_id>, 'chunk': <chunk>, 'score': <np.float64)}), ...
         for retriever in self.retrievers:
@@ -254,7 +248,6 @@ class Document(ABC):
         for e in cs_ordered_score2:
             chunks.add((e[0],e[1]['doc_id']))
 
-        #chunk_ids1 = set()
         rank_list = []
         #do rrf for chunks in both
         for cid in chunk_ids1 & chunk_ids2:
@@ -288,7 +281,7 @@ class Document(ABC):
         # add in doc id's
         chunk_map = {c[0]: c[1] for c in chunks}
         _ = [r.update({'doc_id': chunk_map[r['cid']]}) for r in rank_list if r['cid'] in chunk_map]
-        # sort the rakings of the chunks
+        # sort the rankings of the chunks
         rank_list = sorted(rank_list, key=lambda d: d['rrf'], reverse=True )
         return rank_list
 
@@ -372,7 +365,7 @@ class PreProcessor(ABC):
         pass
     def __init_subclass__(cls, preprocessor_type=None, **kwargs):
         super().__init_subclass__(**kwargs)
-        cls.loader_type = preprocessor_type
+        cls.preprocessor_type = preprocessor_type
         PreProcessor.registry[preprocessor_type] = cls
 
 class Retriever(ABC):
