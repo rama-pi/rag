@@ -1,7 +1,3 @@
-import os, sys, json, re, string
-from datetime import datetime
-from abc import ABC, abstractmethod
-
 from framework.base_classes import Chunker
 
 '''
@@ -28,27 +24,24 @@ How the Precedence Works
         paragraphs and sentences together as much as possible, preventing semantic meaning from being lost.
 '''
 
-"""
+'''
 RecursiveChunker V1
 
-Features:
-- Recursive separators
-- Word-preserving chunks
-- Configurable chunk size
-- Registry-based plugin
+ Features:
+  - Recursive separators
+  - Word-preserving chunks
+  - Configurable chunk size
+  - Configurable chunk overlap
+  - Adaptive overlap
+  - Registry-based plugin
+'''
 
+'''
 Future improvements:
-- Chunk overlap
-- Metadata
-- Token-aware chunk size
-"""
+  - Metadata
+  - Token-aware chunk size
+'''
 
-
-
-#separators = ["\n\n", "\n", ". ", " "]
-#separators = ["\n\n", "\n", ". "]
-#separators = ["\n\n", "\n"]
-#separators = [", "]
 separators = []
 chunk_size = 600 #100
 chunk_overlap = 100 # 0
@@ -56,7 +49,7 @@ threshold = 0 # 50
 
 # take a str & chunk size
 # return chunks
-def chunk_keep_full_word(s, l):
+def chunk_keep_full_word(s: str, l: int) -> list[str]:
     chunks = []
     current_chunk = ""
 
@@ -66,11 +59,12 @@ def chunk_keep_full_word(s, l):
         if len(current_chunk) + len(w) + 1  <= l:
             current_chunk += w + " "
         else:
+            overlap_chunk = ""
             if current_chunk:  # Avoid appending an empty string on the first pass
                 chunks.append(current_chunk.strip())  # .strip() removes trailing spaces
                 # if ovelap true take some part of current chunk into next chunk
                 if chunk_overlap:
-                    start = max(0, len(current_chunk) - 100)
+                    start = max(0, len(current_chunk) - chunk_overlap)
                     while start > 0 and not current_chunk[start - 1].isspace():
                         start -= 1
                     overlap_chunk = current_chunk[start:]
@@ -87,7 +81,7 @@ def chunk_keep_full_word(s, l):
 class RecursiveChunker(Chunker, chunker_type='recursive'): 
     def __init__(self, chunker_type):
         pass
-    def chunk(self, segment: str):
+    def chunk(self, segment: str) ->list[str]:
         chunks = []
         tlist = [segment.strip()]
         for s in separators:
@@ -104,8 +98,7 @@ class RecursiveChunker(Chunker, chunker_type='recursive'):
                 adaptive_size = threshold - len(c)
                 if i != 0:
                     previous = chunks[i-1]
-                    current = chunks[i]
-                    start = len(previous) - adaptive_size
+                    start = max(0, len(previous) - adaptive_size)
                     while start > 0 and chunks[i-1][start - 1] != ' ':
                         start -= 1
                     overlap = chunks[i-1][start:]
