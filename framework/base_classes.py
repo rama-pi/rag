@@ -337,26 +337,6 @@ class Parser(ABC):
         cls.parser_type = parser_type
         Parser.registry[parser_type] = cls
 
-'''
-User Query
-      │
-      ▼
-QueryPreprocessor
-      │
-      ├── tokenize
-      ├── lowercase
-      ├── lemmatize
-      ├── synonym expansion
-      ▼
-Processed Query
-      │
-      ▼
-Retriever
-      │
-      ├── KeywordRetriever
-      ├── RegexRetriever
-      └── (later) VectorRetriever
-'''
 class PreProcessor(ABC):
     registry = {}
 
