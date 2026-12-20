@@ -197,7 +197,7 @@ class SQLiteStorer(Storer, storage_type="sqlite"):
                 "emb":vector_bytes
                 }
             )
-    def get_vector(self, chunk_id: int) -> tuple[float, ...]:
+    def get_vector(self, chunk_id: int) -> list[tuple[float, ...]]:
         packed_vec = self.cur.execute(
                 """
                 SELECT vec_len, embedding FROM vec_chunks WHERE chunk_id = :chunk_id
