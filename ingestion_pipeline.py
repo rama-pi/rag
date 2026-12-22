@@ -1,8 +1,5 @@
-import os, sys, json, re, string, json, logging, subprocess
-from datetime import datetime
-from abc import ABC, abstractmethod
+import os, sys, json, json, re, subprocess
 from pathlib import Path
-import importlib
 
 
 from framework.helpers import discover, EXISTS
@@ -45,12 +42,10 @@ config = {
         "history_file": "history.json"
 }
 
-# keep opened docs  their id, name, onj
+# Maintain ingestion results and statistics for each document
 docs = []
 # global stats
 total_documents = 0
-# ?
-logger = logging.getLogger("ingestion_pipeline")
 
 def load_config():
     global config
@@ -66,8 +61,8 @@ def load_config():
               Please review the file and run the program again.
               """)
         sys.exit(1)
-    except:
-        print(f"An error occurred:")
+    except Exception as e:
+        print(f"Failed to load configuration: {e}")
         sys.exit(1)
 
 # similar to llama_index.core::SimpleDirectoryReader
@@ -85,7 +80,6 @@ def ingest():
     # 3. Iterate over every entry in the directory
     for entry in os.listdir(base_path):
         doc_id = None
-        status = ''
         total_words = 0
         total_lines = 0
         total_pages = 0
@@ -119,10 +113,8 @@ def ingest():
                     fhash  = doc.get_file_hash()
                     doc_id = doc.store_document(full_path, mdata, fhash)
                     if doc_id == EXISTS:
-                        result['doc_id'] = doc_id
                         result['status'] = 'already_ingested'
                         continue
-                    total_documents += 1
                     page_numbers = doc.get_page_numbers()
                     total_pages += len(page_numbers)
                     for page_number in page_numbers:
@@ -134,11 +126,6 @@ def ingest():
                         total_paras += len(paras)
                         for para in paras:
                             para = re.sub(r"\.{3,}", " ", para)
-                            #chunks = doc.chunk(para)
-                            #chunks = splitter.split_text(para)
-                            #chunks = [doc.preprocess(chunk) for chunk in chunks]
-                            #total_chunks += len(chunks)
-                            #doc.store_and_embed_chunks(doc_id, chunks)
                             big_para += para + "\n\n"
                     result['id'] = doc_id
                     result['status'] = 'ingested'
@@ -147,21 +134,29 @@ def ingest():
                     result['pages'] = total_pages
                     result['paras'] =  total_paras
                     result['chunks'] = total_chunks
-                    json.dumps(result)
                     chunks = doc.chunk(big_para)
+                    total_chunks = len(chunks)
                     doc.store_and_embed_chunks(doc_id, chunks)
+                # Outside the transaction, but inside try
+                total_documents += 1
+                result['id'] = doc_id
+                result['status'] = 'ingested'
+                result['words'] = total_words
+                result['lines'] = total_lines
+                result['pages'] = total_pages
+                result['paras'] = total_paras
+                result['chunks'] = total_chunks
             except Exception as e:
                 result['status'] = 'ingestion failed'
-                result['error'] = str(e)
+                result['words'] = total_words
+                result['lines'] = total_lines
                 result['pages'] = total_pages
-                result['paras'] =  total_paras
+                result['paras'] = total_paras
                 result['chunks'] = total_chunks
 
                 cause = e.__cause__
                 result['error'] = str(cause) if cause else str(e)
                 print(f"Failed to ingest {full_path}: {result['error']}")
-        else:
-            continue
     
     # visualize ingestion
     with open("visualize_store.bash", "r") as f:
@@ -171,10 +166,6 @@ def ingest():
             input=sql_script,
             text=True
     )
-
-
-    return
-
 
 # Main
 #user / Composition Root / Main
@@ -193,6 +184,9 @@ def main():
     load_config()
 
     ingest()
+    print(f"{'_'*30} Ingestion Stats {'_'*30}")
+    print(json.dumps(docs, indent=4))
+    print(f"Newly ingested documents: {total_documents}\n")
 
 if __name__ == "__main__":
     main()
