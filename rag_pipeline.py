@@ -1,12 +1,8 @@
-import os, sys, json, re, string
+import sys, json, re
 from datetime import datetime
-from abc import ABC, abstractmethod
-from pathlib import Path
-import importlib
-import json
 
-from framework.base_classes import Document, Model, Retriever, Embedder, PreProcessor
-from framework.helpers import remove_unwanted, discover, expand_query
+from framework.base_classes import Document, Model, Retriever
+from framework.helpers import discover
 
 AGENT_INT_ASK = 1
 AGENT_DOC_ASK = 2
@@ -133,13 +129,11 @@ class Agent():
         self.cache_misses = 0
         self._load_history()
         self._build_cache()
-        cls =  Retriever.registry.get(config['search_type'])
-        if cls:
-            retriever = Retriever.registry.get(config['search_type'])(cls.retriever_name)
-        if retriever:
-            self.conv_builder = ConversationBuilder(retriever)
-        else:
-            raise Exception("wanted search type not found")
+        cls = Retriever.registry.get(config['search_type'])
+        if cls is None:
+            raise RuntimeError("wanted search type not found")
+        retriever = cls(cls.retriever_name)
+        self.conv_builder = ConversationBuilder(retriever)
     def ask(self, mode, question, context):
         if mode == AGENT_DOC_ASK:
             messages = make_prompt(question, context)
@@ -149,7 +143,7 @@ class Agent():
             if question in self.cache:
                 # full match
                 self.cache_hits += 1
-                return
+                return self.cache[question]
             else:
                 self.cache_misses += 1
                 # try part match
@@ -195,10 +189,6 @@ class Agent():
 # Main
 #user / Composition Root / Main
 def main():
-    embedders = {}
-    query_embeddings = {}
-    preprocessor = None
-
     #discover plugins
     discover("plugins/models/")
     discover("plugins/documents/")
@@ -209,25 +199,26 @@ def main():
     discover("plugins/embedders")
     discover("plugins/retrievers/")
     discover("plugins/chunkers/")
-    discover("plugins/preprocessors/")
 
     load_config()
+
     model =  Model.registry.get(config["wanted_model"])
-    if not model:
-        raise Exception("wanted model not found")
+    if model is None:
+        raise RuntimeError(
+                f"Model not registered: {config['wanted_model']}"
+                )
     mode = config["wanted_mode"]
     if mode not in model.model_modes:
-        raise Exception("wanted mode not found")
+        raise RuntimeError(f"Unsupported model mode: {mode}")
 
     m = model(config["wanted_model"], config["wanted_mode"])
     a = Agent(m)
 
-    query = "What recommendations does the report make for integrating artificial intelligence into teaching and learning, and what risks or challenges does it identify?"
-    #query="What dental benefits are available under the 2027 Aetna Medicare Signature Extra plan, including preventive and comprehensive services, annual allowances, and network restrictions?"
+    #query = "What recommendations does the report make for integrating artificial intelligence into teaching and learning, and what risks or challenges does it identify?"
+    query="What dental benefits are available under the 2027 Aetna Medicare Signature Extra plan, including preventive and comprehensive services, annual allowances, and network restrictions?"
 
     # open None Doc to get API access
     doc = Document.open(None, config)
-    #query = expand_query(query)
     # if 1 or more retrievers, get rrf
     rrf_result = doc.retrieve(qchunk=query)
 
@@ -243,22 +234,22 @@ def main():
                  'chunk': chunk,
                  'source_id': [doc_id],
                  'source': [filename],
-                 'creation_date': [metadata['CreationDate']],
+                 'creation_date': [metadata.get('CreationDate')],
                  }
                 )
     #dedup chunks
     deduped_chunks = []
-    for od in chunks:
-        added = False
-        for id in deduped_chunks:
-            if id['chunk'] == od['chunk']:
-                id['source_id'] = [*id['source_id'], *od['source_id']]
-                id['source'] = [*id['source'], *od['source']]
-                id['creation_date'] = [*id['creation_date'], *od['creation_date']]
-                added = True
+    for candidate in chunks:
+        duplicate_found = False
+        for existing in deduped_chunks:
+            if existing['chunk'] == candidate['chunk']:
+                existing['source_id'] = [*existing['source_id'], *candidate['source_id']]
+                existing['source'] = [*existing['source'], *candidate['source']]
+                existing['creation_date'] = [*existing['creation_date'], *candidate['creation_date']]
+                duplicate_found = True
                 break
-        if not added:
-            deduped_chunks.append(od)
+        if not duplicate_found:
+            deduped_chunks.append(candidate)
     #stage: generation
     print(f"Question asked - \033[31m{query}\033[0m")
     print(f"RAG reply - \033[32m ")
