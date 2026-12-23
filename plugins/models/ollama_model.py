@@ -19,10 +19,9 @@ class OllamaModel(Model, model_name="gpt-oss:20b", model_modes=['stream', 'nostr
                 timeout=30
                 )
             response.raise_for_status()
-            if response is not None:
-                model_info = response.json()['model_info']
-                architecture = model_info['general.architecture']
-                self.context_size = model_info[f'{architecture}.context_length']
+            model_info = response.json()['model_info']
+            architecture = model_info['general.architecture']
+            self.context_size = model_info[f'{architecture}.context_length']
         except requests.RequestException as e:
             raise RuntimeError(
                     f"Failed to retrieve parameters for {self.model_name}"
@@ -42,7 +41,6 @@ class OllamaModel(Model, model_name="gpt-oss:20b", model_modes=['stream', 'nostr
                 print()
                 return answer
             elif self.model_mode == 'nostream':
-                # not currently validating if other is nostream mode
                 answer = ollama.chat(
                         model=self.model_name,
                         messages=messages,
@@ -57,5 +55,6 @@ class OllamaModel(Model, model_name="gpt-oss:20b", model_modes=['stream', 'nostr
                         f"Unsupported model mode: {self.model_mode}"
                     )
         except Exception as e:
-                print(f"Error connecting to Ollama: {e}")
-                print("Double check that the Ollama app or server is running in the background!")
+            raise RuntimeError(
+                    f"Ollama generation failed for {self.model_name}"
+            ) from e
