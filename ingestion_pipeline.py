@@ -1,4 +1,4 @@
-import os, sys, json, json, re, subprocess
+import os, sys, json, re, subprocess
 from pathlib import Path
 
 
@@ -127,13 +127,6 @@ def ingest():
                         for para in paras:
                             para = re.sub(r"\.{3,}", " ", para)
                             big_para += para + "\n\n"
-                    result['id'] = doc_id
-                    result['status'] = 'ingested'
-                    result['words'] = total_words
-                    result['lines'] = total_lines
-                    result['pages'] = total_pages
-                    result['paras'] =  total_paras
-                    result['chunks'] = total_chunks
                     chunks = doc.chunk(big_para)
                     total_chunks = len(chunks)
                     doc.store_and_embed_chunks(doc_id, chunks)
