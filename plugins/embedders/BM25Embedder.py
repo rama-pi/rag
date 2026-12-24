@@ -5,7 +5,7 @@ from framework.base_classes import Embedder
 
 # sparse embedder, based on vocab
 class BM25_embedder(Embedder, embed_model="BM25"):
-    def __init__(self, embed_model):
+    def __init__(self, embed_model: str):
         self.embed_model = embed_model
         # setup hyper-parameters
         self.k1 = 1.5
