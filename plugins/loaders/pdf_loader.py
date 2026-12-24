@@ -6,7 +6,7 @@ from framework.base_classes import Loader
 from framework.base_classes import Page
 
 class PdfLoader(Loader, loader_type="pdf"):
-    def __init__(self, loader_type):
+    def __init__(self, loader_type: str):
         self.loader_type = loader_type
     def load(self, file_path: str | Path) -> tuple[list[Page], str, dict]:
         pages = []
