@@ -75,12 +75,12 @@ class PdfParser(Parser, parser_type="pdf"):
             paras.append(current_para)
         # list of para's
         return paras
-    def parse_words(self, page: Page) -> dict[float, str]:
+    def parse_words(self, page: Page) -> list[dict]:
         return page.words
     def dump_words(self, page: Page) -> None:
         for word in page.words:
             print(word['text'])
-    def parse_lines(self, page: Page) -> list[str]:
+    def parse_lines(self, page: Page) -> dict[float, str]:
         return PdfParser.build_lines(page)
     def dump_lines(self, page: Page) -> None:
         lines = self.build_lines(page)
@@ -91,7 +91,7 @@ class PdfParser(Parser, parser_type="pdf"):
     def dump_paras(self, page:Page) -> None:
         paras = PdfParser.build_paras(page)
         for para in paras:
-            print(f"{l}\n")
+            print(f"{para}\n")
     def dump_pages(self, pages: list[Page]) ->None:
         for page in pages:
             print(page.page_number)
