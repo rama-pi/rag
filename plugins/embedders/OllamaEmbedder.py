@@ -3,7 +3,7 @@ import ollama
 
 
 class Ollama_Embedder(Embedder, embed_model="nomic-embed-text"):
-    def __init__(self, embed_model):
+    def __init__(self, embed_model: str):
         self.embed_model = embed_model
     def embed(self, chunk: str) -> ollama.EmbedResponse:
         response = ollama.embed(
