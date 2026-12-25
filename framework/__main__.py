@@ -4,7 +4,6 @@ how to run: from root folder, python -m framework
 '''
 
 import sys
-import os
 from pathlib import Path
 
 # Explicitly import your framework utilities

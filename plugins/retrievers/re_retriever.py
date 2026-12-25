@@ -1,5 +1,4 @@
 import re
-from abc import ABC, abstractmethod
 
 from framework.base_classes import Retriever
 from framework.helpers import remove_unwanted
