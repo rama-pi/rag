@@ -38,7 +38,7 @@ def run_framework_self_test():
     try:
         # Trigger the importlib dynamic load loop we fixed yesterday
         discover("plugins/models")
-        print(f"  └── ✅ Discovery loop finished without compile errors.")
+        print("  └── ✅ Discovery loop finished without compile errors.")
     except Exception as e:
         print(f"  └── ❌ CRITICAL: Plugin loading crashed!\nError Details: {e}")
         sys.exit(1)
