@@ -186,11 +186,11 @@ def calculate_enhanced_similarity(text1, text2):
 
     return cs
 
-"""
+def discover(plugin_subfolder: str):
+    """
     Dynamically loads all Python modules in a given plugins subfolder.
     Example: discover("plugins/models")
-"""
-def discover(plugin_subfolder: str):
+    """
     # 1. Convert the folder path to a proper path object relative to project root
     base_path = Path(plugin_subfolder)
     if not base_path.exists():
