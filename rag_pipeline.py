@@ -79,10 +79,10 @@ def make_prompt(question, context):
 def load_config():
     global config
     try:
-        with open("config.json", 'r') as cf:
+        with open("config.json", 'r', encoding="utf-8") as cf:
             config = json.load(cf)
     except FileNotFoundError:
-        with open("config.json", 'w') as cf:
+        with open("config.json", 'w', encoding="utf-8") as cf:
             json.dump(config, cf, indent=4)
         print("""
               No configuration file found.
@@ -152,7 +152,7 @@ class Agent():
                     print("\n Found these from earlier ask \n")
                     for q in part_question_match:
                         print(q)
-                    return
+                    return None
             conv = self.conv_builder.build(self.history, question, config["conversation_size"])
             answer = self.model.ask(conv)
             self.history[datetime.now().isoformat()]={'question': question, 'answer': answer}
@@ -162,11 +162,11 @@ class Agent():
         else:
             return None
     def _save_history(self):
-        with open(config["history_file"], "w") as f:
+        with open(config["history_file"], "w", encoding="utf-8") as f:
             json.dump(self.history,f,indent=4)
     def _load_history(self):
         try:
-            with open(config["history_file"], "r") as f:
+            with open(config["history_file"], "r", encoding="utf-8") as f:
                 self.history = json.load(f)
         except FileNotFoundError:
             pass
@@ -225,8 +225,8 @@ def main():
     # build prompt
     chunks = []
     for le in rrf_result:
-        chunk_id, doc_id, chunk = doc.get_chunks(chunk_id=le['cid'])[0]
-        document_id, filename, metadata, file_content_hash = doc.get_document(doc_id=doc_id)
+        _, doc_id, chunk = doc.get_chunks(chunk_id=le['cid'])[0]
+        _, filename, metadata, _ = doc.get_document(doc_id=doc_id)
         metadata = json.loads(metadata)
         chunks.append(
                 {'cid': le['cid'],
