@@ -1,10 +1,10 @@
 from framework.base_classes import Retriever
 from framework.helpers import calculate_enhanced_similarity
 
-"""
- sparse retriever, which uses vocabulary-frequency vectors and cosine similarity.
-"""
 class EnhancedSimilarityRetriever(Retriever, retriever_name="enhanced_similarity_retriever"):
+    """
+     sparse retriever, which uses vocabulary-frequency vectors and cosine similarity.
+    """
     def __init__(self, retriever_name):
         self.name = retriever_name
     def retrieve(self, qchunk: str, chunks: list[tuple[int, int, str]]):
