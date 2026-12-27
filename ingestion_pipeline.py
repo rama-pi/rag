@@ -50,10 +50,10 @@ total_documents = 0
 def load_config():
     global config
     try:
-        with open("config.json", 'r') as cf:
+        with open("config.json", 'r', encoding="utf-8") as cf:
             config = json.load(cf)
     except FileNotFoundError:
-        with open("config.json", 'w') as cf:
+        with open("config.json", 'w', encoding="utf-8") as cf:
             json.dump(config, cf, indent=4)
         print("""
               No configuration file found.
@@ -152,12 +152,13 @@ def ingest():
                 print(f"Failed to ingest {full_path}: {result['error']}")
     
     # visualize ingestion
-    with open("visualize_store.bash", "r") as f:
+    with open("visualize_store.bash", "r", encoding="utf-8") as f:
         sql_script = f.read()
     subprocess.run(
             ["sqlite3", "rag_collection.db"],
             input=sql_script,
-            text=True
+            text=True,
+            check=False
     )
 
 # Main
