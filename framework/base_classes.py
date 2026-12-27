@@ -22,7 +22,7 @@ class Model(ABC):
     registry = {}
 
     @abstractmethod
-    def ask(self, question: str):
+    def ask(self, messages):
         pass
     def __init_subclass__(cls, model_name=None, model_modes=None, **kwargs):
         super().__init_subclass__(**kwargs)
