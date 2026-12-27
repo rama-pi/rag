@@ -289,7 +289,7 @@ class Loader(ABC):
     registry = {}
 
     @abstractmethod
-    def load(self, segment: str):
+    def load(self, file_path: str|Path):
         pass
     def __init_subclass__(cls, loader_type=None, **kwargs):
         super().__init_subclass__(**kwargs)
