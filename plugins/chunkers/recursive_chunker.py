@@ -1,6 +1,4 @@
-from framework.base_classes import Chunker
-
-'''
+r'''
 separators used by LangChain’s RecursiveCharacterTextSplitter have a strict order of precedence.
 
 The splitter looks at the list of separators from left to right, moving from the largest logical blocks 
@@ -24,23 +22,12 @@ How the Precedence Works
         paragraphs and sentences together as much as possible, preventing semantic meaning from being lost.
 '''
 
-'''
-RecursiveChunker V1
+from framework.base_classes import Chunker
 
- Features:
-  - Recursive separators
-  - Word-preserving chunks
-  - Configurable chunk size
-  - Configurable chunk overlap
-  - Adaptive overlap
-  - Registry-based plugin
-'''
 
-'''
-Future improvements:
-  - Metadata
-  - Token-aware chunk size
-'''
+#Future improvements:
+#  - Metadata
+#  - Token-aware chunk size
 
 separators = []
 chunk_size = 600 #100
@@ -78,7 +65,18 @@ def chunk_keep_full_word(s: str, l: int) -> list[str]:
 
     return chunks
 
-class RecursiveChunker(Chunker, chunker_type='recursive'): 
+class RecursiveChunker(Chunker, chunker_type='recursive'):
+    '''
+    RecursiveChunker V1
+
+    Features:
+        - Recursive separators
+        - Word-preserving chunks
+        - Configurable chunk size
+        - Configurable chunk overlap
+        - Adaptive overlap
+        - Registry-based plugin
+    '''
     def __init__(self, chunker_type):
         pass
     def chunk(self, segment: str) ->list[str]:
