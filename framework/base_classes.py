@@ -8,10 +8,11 @@ class Page():
         self.height = 0
         self.rotation = 0
 
-        self.words = []
         self.chars: list[dict] = []
+        self.words = []
         self.lines = []
         self.paragraphs = []
+        self.text = ""
         self.chunks = []
         self.embeddings = []
         self.images = []
