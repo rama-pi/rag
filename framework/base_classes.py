@@ -239,8 +239,8 @@ class Document(ABC):
         # collect chunk ids from each retriever
         k = self.config["rrf_smoothing_param"]
 
-        chunk_ids1 = set((i[0] for i in cs_ordered_score1))
-        chunk_ids2 = set((i[0] for i in cs_ordered_score2))
+        chunk_ids1 = {i[0] for i in cs_ordered_score1}
+        chunk_ids2 = {i[0] for i in cs_ordered_score2}
         chunks = set()
         for e in cs_ordered_score1:
             chunks.add((e[0],e[1]['doc_id']))
@@ -250,8 +250,8 @@ class Document(ABC):
         rank_list = []
         #do rrf for chunks in both
         for cid in chunk_ids1 & chunk_ids2:
-            r1 = [e for e, i in enumerate(cs_ordered_score1, start=1) if i[0] == cid][0]
-            r2 = [e for e, i in enumerate(cs_ordered_score2, start=1) if i[0] == cid][0]
+            r1 = next(e for e, i in enumerate(cs_ordered_score1, start=1) if i[0] == cid)
+            r2 = next(e for e, i in enumerate(cs_ordered_score2, start=1) if i[0] == cid)
             # calculate rrf
             rrf = 1.0/(k+r1) + 1.0/(k+r2)
             rank_list.append(
@@ -261,7 +261,7 @@ class Document(ABC):
                     )
         # do rrf for chunks in only one
         for cid in chunk_ids1-chunk_ids2:
-            r1 = [e for e, i in enumerate(cs_ordered_score1, start=1) if i[0] == cid][0]
+            r1 = next(e for e, i in enumerate(cs_ordered_score1, start=1) if i[0] == cid)
             rrf = 1.0/(k+r1)
             rank_list.append(
                     {'cid': cid,
@@ -270,7 +270,7 @@ class Document(ABC):
                     )
         # do rrf for chunks in only one
         for cid in chunk_ids2-chunk_ids1:
-            r2 = [e for e, i in enumerate(cs_ordered_score2, start=1) if i[0] == cid][0]
+            r2 = next(e for e, i in enumerate(cs_ordered_score2, start=1) if i[0] == cid)
             rrf = 1.0/(k+r2)
             rank_list.append(
                     {'cid': cid,
