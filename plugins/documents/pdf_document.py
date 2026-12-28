@@ -5,6 +5,8 @@ from framework.base_classes import Document
 class PdfDocument(Document, document_type='pdf'):
     def __init__(self, document_type: str, config: dict):
         super().__init__(config)
+        self.hash = None
+        self.metadata = None
 
     def load(self, path: str|Path):
         self.pages, self.hash, self.metadata = self.loader.load(path)
@@ -43,8 +45,6 @@ class PdfDocument(Document, document_type='pdf'):
         return self.storer.store_document(document_name, mdata, fhash)
     def chunk(self, segment: str):
         return self.chunker.chunk(segment)
-    def store_chunks(self, doc_id: int, chunks: list):
-        return super().store_chunks(doc_id, chunks)
     def embed(self, chunk: list):
         embeddings = {} # key = embed model value = embedding/s
         for name,embedder in self.embedders.items():
