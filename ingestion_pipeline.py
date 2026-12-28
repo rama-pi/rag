@@ -87,7 +87,7 @@ def ingest():
         total_chunks = 0
 
         # Skip hidden files (like .DS_Store), private files (__init__.py), and directories
-        if entry.startswith('.') or entry.startswith('__') or not entry.endswith('.pdf'):
+        if entry.startswith(('.','__')) or not entry.endswith('.pdf'):
             continue
         full_path = os.path.join(base_path, entry)
         if os.path.isfile(full_path):
