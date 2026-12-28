@@ -3,8 +3,10 @@ import math
 
 from framework.base_classes import Embedder
 
-# sparse embedder, based on vocab
 class BM25_embedder(Embedder, embed_model="BM25"):
+    """
+    sparse embedder, based on vocab
+    """
     def __init__(self, embed_model: str):
         self.embed_model = embed_model
         # setup hyper-parameters
@@ -16,7 +18,7 @@ class BM25_embedder(Embedder, embed_model="BM25"):
         if not chunks:
             return []
         # build unique vocab walking per chunk
-        vocab = set(word for chunk in chunks for word in chunk.split())
+        vocab = {word for chunk in chunks for word in chunk.split()}
         # give each unique vocab a uniq index
         vocab_to_idx = {word: idx for idx, word in enumerate(sorted(vocab))}
 
