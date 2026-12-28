@@ -9,6 +9,7 @@ class Page():
         self.rotation = 0
 
         self.words = []
+        self.chars: list[dict] = []
         self.lines = []
         self.paragraphs = []
         self.chunks = []
