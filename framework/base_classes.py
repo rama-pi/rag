@@ -133,10 +133,10 @@ class Document(ABC):
 
         try:
             doc_cls = cls.registry[doc_type]
-        except KeyError:
+        except KeyError as e:
             raise RuntimeError(
                     f"No Document plugin registered for '{doc_type}'"
-                    )
+                    ) from e
 
         doc = doc_cls(document_type=doc_type, config=config)
         if path is not None:
@@ -217,7 +217,6 @@ class Document(ABC):
             embedding = self.embedders[model_name].embed(chunk)
             #store embedding
             self.storer.store_vector(chunk_id, embedding.embeddings[0])
-        return
     def retrieve(self, qchunk: str):
         # retrieve all chunks and their embeddings
         get_chunks_embeds = self.get_chunks_with_vectors()  # [ (chunk_id, doc_id, chunk, unpacked embedding), ... ]
