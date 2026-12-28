@@ -205,7 +205,7 @@ def discover(plugin_subfolder: str):
     # 3. Iterate over every entry in the directory
     for entry in os.listdir(base_path):
         # Skip hidden files (like .DS_Store), private files (__init__.py), and directories
-        if entry.startswith('.') or entry.startswith('__') or not entry.endswith('.py'):
+        if entry.startswith(('.','__')) or not entry.endswith('.py'):
             continue
 
         # Strip the '.py' extension to get the module name
