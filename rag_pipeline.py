@@ -175,7 +175,7 @@ class Agent():
             self.cache[v['question']] = v['answer']
     def _find_similar_questions(self, question):
         similar_questions = []
-        for k in self.cache.keys():
+        for k in self.cache:
             if re.search(re.escape(question), k, re.IGNORECASE):
                 similar_questions.append(k)
         return similar_questions
