@@ -21,8 +21,6 @@ import sqlite_vec
 
 class TransactionAborted(sqlite3.DatabaseError):
     """Raised when a database transaction is intentionally or forcedly aborted."""
-    pass
-
 
 class SQLiteStorer(Storer, storage_type="sqlite"):
     def __init__(self, storage_type: str, db_collection: str):
