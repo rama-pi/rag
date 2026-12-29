@@ -205,6 +205,11 @@ class Document(ABC):
         return self.storer.get_chunks(doc_id, chunk_id)
     def get_chunks_with_vectors(self, doc_id: int | None = None):
         return self.storer.get_chunks_with_vectors(doc_id)
+    def embed(self, chunk: str, model_name: str):
+        return self.embedders[model_name].embed(chunk)
+    def embed_chunks(self, chunks: list[str], model_name: str):
+        return self.embedders[model_name].embed_chunks(chunks)
+
     def store_and_embed_chunks(self, doc_id: int, chunks: list):
         # store chunks, make embedding (dense) per chunk, store chunk's embedding
         # model name of the embedder
@@ -216,7 +221,7 @@ class Document(ABC):
             #store chunk
             chunk_id = self.storer.store_chunk(doc_id, chunk)
             #create embedding
-            embedding = self.embedders[model_name].embed(chunk)
+            embedding = self.embed(chunk, model_name)
             #store embedding
             self.storer.store_vector(chunk_id, embedding.embeddings[0])
     def retrieve(self, qchunk: str):
@@ -227,7 +232,7 @@ class Document(ABC):
 
         # dense embed the qchunk
         model_name = self.config["dense_embedder"]["model_name"]
-        qembed = self.embedders[model_name].embed(qchunk)['embeddings'][0]
+        qembed = self.embed(qchunk, model_name)['embeddings'][0]
         # call each type retriever, each returns a score against the query chunk
         # and get (<chunk_id>, {'doc_id': <doc_id>, 'chunk': <chunk>, 'score': <np.float64)}), ...
         for retriever in self.retrievers:
@@ -363,13 +368,16 @@ class Retriever(ABC):
 class Embedder(ABC):
     registry = {}
 
-    @abstractmethod
-    def embed(self, chunk: str):
-        pass
     def __init_subclass__(cls, embed_model=None, **kwargs):
         super().__init_subclass__(**kwargs)
         cls.embed_model = embed_model
         Embedder.registry[embed_model] = cls
+
+    def embed(self, chunk: str):
+        raise NotImplementedError("Single-chunk embedding not supported")
+    def embed_chunks(self, chunks: list[str]):
+        raise NotImplementedError("Collection-level embedding not supported")
+
 
 class Storer(ABC):
     registry = {}

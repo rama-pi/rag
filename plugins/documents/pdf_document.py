@@ -45,9 +45,4 @@ class PdfDocument(Document, document_type='pdf'):
         return self.storer.store_document(document_name, mdata, fhash)
     def chunk(self, segment: str):
         return self.chunker.chunk(segment)
-    def embed(self, chunk: list):
-        embeddings = {} # key = embed model value = embedding/s
-        for name,embedder in self.embedders.items():
-            embeddings[name] = embedder.embed(chunk)
-        return embeddings
 

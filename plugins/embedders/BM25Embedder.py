@@ -14,7 +14,7 @@ class BM25_embedder(Embedder, embed_model="BM25"):
         self.b = 0.75
         # BM25 smoothing constant 
         self.s = 0.5
-    def embed(self, chunks: list[str]) -> list[dict[int, float]]:
+    def embed_chunks(self, chunks: list[str]) -> list[dict[int, float]]:
         if not chunks:
             return []
         # build unique vocab walking per chunk
