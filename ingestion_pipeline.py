@@ -43,7 +43,7 @@ config = {
 }
 
 # Maintain ingestion results and statistics for each document
-docs = []
+docs: list[dict[str, int | str | None]] = []
 # global stats
 total_documents = 0
 
