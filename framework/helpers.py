@@ -122,9 +122,9 @@ def remove_unwanted(chunk: str):
     # remove url's
     chunk = re.sub(r"https?://\S+", " ", chunk)
     # lowercase, remove punctuation
-    chunk = [w.strip(string.punctuation) for w in chunk.lower().split()]
+    words = [w.strip(string.punctuation) for w in chunk.lower().split()]
     # remove stop words
-    chunk = " ".join([w for w in chunk if w not in ignore_words])
+    chunk = " ".join([w for w in words if w not in ignore_words])
     # return preprocessed chunk
     return chunk
 
