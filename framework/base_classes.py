@@ -237,9 +237,9 @@ class Document(ABC):
         # and get (<chunk_id>, {'doc_id': <doc_id>, 'chunk': <chunk>, 'score': <np.float64)}), ...
         for retriever in self.retrievers:
             if retriever['type'] == 'sparse':
-                cs_ordered_score1 = retriever['retriever'].retrieve(qchunk, doc_chunks)
+                cs_ordered_score1 = retriever['retriever'].retrieve_sparse(qchunk, doc_chunks)
             if retriever['type'] == 'dense':
-                cs_ordered_score2 = retriever['retriever'].retrieve(qembed, doc_embeds, doc_chunks)
+                cs_ordered_score2 = retriever['retriever'].retrieve_dense(qembed, doc_embeds, doc_chunks)
 
 
         # rrf 
@@ -361,9 +361,15 @@ class Retriever(ABC):
         super().__init_subclass__(**kwargs)
         cls.retriever_name = retriever_name
         Retriever.registry[retriever_name] = cls
-    @abstractmethod
-    def retrieve(self, past_q_w: list, curr_q_w: list):
-        pass
+    def retrieve_conversation(self, past_q_a: str, curr_q: str):
+        raise NotImplementedError("Conversation retrieval not supported")
+    def retrieve_sparse(self, qchunk: str,
+                        chunks: list[tuple[int, int, str]]):
+        raise NotImplementedError("Sparse retrieval not supported")
+    def retrieve_dense(self, qvector: list[float],
+                       docvectors: list[tuple[float, ...]],
+                       docchunks: list[tuple[int, int, str]]):
+        raise NotImplementedError("Dense retrieval not supported")
 
 class Embedder(ABC):
     registry = {}

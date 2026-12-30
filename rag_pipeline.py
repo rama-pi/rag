@@ -102,7 +102,7 @@ class ConversationBuilder():
         messages = []
         hist_sorted = dict(sorted(history.items()))
         for k,v in hist_sorted.items():
-            score = self.retriever.retrieve(" ".join((v["question"], v["answer"])), question)
+            score = self.retriever.retrieve_conversation(" ".join((v["question"], v["answer"])), question)
             if score and score["score"]:
                 temp_list.append((k, v, score["score"]))
         temp_list.sort(key=lambda item: item[2])

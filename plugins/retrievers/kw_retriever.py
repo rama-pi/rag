@@ -7,9 +7,10 @@ from framework.helpers import remove_unwanted
 class Retriever_KW(Retriever, retriever_name='kw'):
     def __init__(self, retriever_name):
         pass
-    def retrieve(self, past_q_a: str, curr_q: str):
+    def retrieve_conversation(self, past_q_a: str, curr_q: str):
         # to increase the search hit search past Q & A too
-        past_q_w, curr_q_w = remove_unwanted(past_q_a, curr_q)
+        past_q_w = set(remove_unwanted(past_q_a).split())
+        curr_q_w = set(remove_unwanted(curr_q).split())
         rs = past_q_w.intersection(curr_q_w)
         if len(rs):
             return {"matched": True,

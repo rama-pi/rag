@@ -7,7 +7,7 @@ class EnhancedSimilarityRetriever(Retriever, retriever_name="enhanced_similarity
     """
     def __init__(self, retriever_name):
         self.name = retriever_name
-    def retrieve(self, qchunk: str, chunks: list[tuple[int, int, str]]):
+    def retrieve_sparse(self, qchunk: str, chunks: list[tuple[int, int, str]]):
         """
         Rank all document chunks against the query using
         vocabulary-frequency vectors and cosine similarity.
