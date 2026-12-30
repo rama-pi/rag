@@ -29,7 +29,7 @@ from framework.base_classes import Chunker
 #  - Metadata
 #  - Token-aware chunk size
 
-separators = []
+separators: list[str] = []
 chunk_size = 600 #100
 chunk_overlap = 100 # 0
 threshold = 0 # 50
