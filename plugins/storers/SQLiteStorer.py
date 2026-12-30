@@ -17,7 +17,7 @@ else:
             )
 # import now after above
 import sqlite3
-import sqlite_vec
+import sqlite_vec   # type: ignore[import-untyped]
 
 class TransactionAborted(sqlite3.DatabaseError):
     """Raised when a database transaction is intentionally or forcedly aborted."""
@@ -163,7 +163,8 @@ class SQLiteStorer(Storer, storage_type="sqlite"):
              }
             )
         generated_id = self.cur.lastrowid
-        # chunk_id
+        if generated_id is None:
+            raise RuntimeError("Failed to obtain inserted chunk ID")
         return generated_id
     def get_chunks(self, doc_id: int | None = None, chunk_id: int |None=None):
         # Retrieve chunks filtered by doc_id and/or chunk_id.

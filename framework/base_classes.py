@@ -405,7 +405,7 @@ class Storer(ABC):
     def store_vector(self, chunk_id: int, vec: list) -> None:
         pass
     @abstractmethod
-    def get_vector(self, chunk_id: int) -> list:
+    def get_vector(self, chunk_id: int) -> tuple[float, ...]:
         pass
     @abstractmethod
     def get_vectors(self):
