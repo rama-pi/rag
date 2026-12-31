@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from pathlib import Path
+from typing import ClassVar
 
 class Page():
     def __init__(self):
@@ -21,7 +22,7 @@ class Page():
         self.metadata = {}
 
 class Model(ABC):
-    registry = {}
+    registry: ClassVar[dict[str | None, type["Model"]]] = {}
 
     @abstractmethod
     def ask(self, messages):
@@ -33,7 +34,7 @@ class Model(ABC):
         Model.registry[model_name] = cls
 
 class Document(ABC):
-    registry = {}
+    registry: ClassVar[dict[str | None, type["Document"]]] = {}
 
     def __init_subclass__(cls, document_type=None, **kwargs):
         # this runs earlier than __init__
@@ -41,14 +42,14 @@ class Document(ABC):
         cls.document_type = document_type
         Document.registry[document_type] = cls
 
-    def __init__(self, config: dict):
+    def __init__(self, document_type: str, config: dict) -> None:
         self.loader = None
         self.parser = None
         self.chunker = None
         self.preprocessor = None
         self.embedders = {}
         self.retrievers = []
-        self.pages = []
+        self.pages: list[Page] = []
         self.config = config
 
         # Loader
@@ -292,7 +293,11 @@ class Document(ABC):
         return rank_list
 
 class Loader(ABC):
-    registry = {}
+    registry: ClassVar[dict[str | None, type["Loader"]]] = {}
+
+    @abstractmethod
+    def __init__(self, loader_type: str) -> None:
+        pass
 
     @abstractmethod
     def load(self, file_path: str|Path):
@@ -303,7 +308,11 @@ class Loader(ABC):
         Loader.registry[loader_type] = cls
 
 class Chunker(ABC):
-    registry = {}
+    registry: ClassVar[dict[str | None, type["Chunker"]]] = {}
+
+    @abstractmethod
+    def __init__(self, chunker_type: str) -> None:
+        pass
 
     @abstractmethod
     def chunk(self, segment: str):
@@ -315,7 +324,11 @@ class Chunker(ABC):
 
 
 class Parser(ABC):
-    registry = {}
+    registry: ClassVar[dict[str | None, type["Parser"]]] = {}
+
+    @abstractmethod
+    def __init__(self, parser_type: str) -> None:
+        pass
 
     @abstractmethod
     def parse_words(self, page: Page):
@@ -344,7 +357,12 @@ class Parser(ABC):
         Parser.registry[parser_type] = cls
 
 class PreProcessor(ABC):
-    registry = {}
+    registry: ClassVar[dict[str | None, type["PreProcessor"]]] = {}
+
+    @abstractmethod
+    def __init__(self, preprocessor_type: str) -> None:
+        pass
+
 
     @abstractmethod
     def preprocess(self, segment: str):
@@ -355,7 +373,12 @@ class PreProcessor(ABC):
         PreProcessor.registry[preprocessor_type] = cls
 
 class Retriever(ABC):
-    registry = {}
+    registry: ClassVar[dict[str | None, type["Retriever"]]] = {}
+
+    @abstractmethod
+    def __init__(self, retriever_name: str) -> None:
+        pass
+
 
     def __init_subclass__(cls, retriever_name=None, **kwargs):
         super().__init_subclass__(**kwargs)
@@ -372,7 +395,11 @@ class Retriever(ABC):
         raise NotImplementedError("Dense retrieval not supported")
 
 class Embedder(ABC):
-    registry = {}
+    registry: ClassVar[dict[str | None, type["Embedder"]]] = {}
+
+    @abstractmethod
+    def __init__(self, embed_model: str) -> None:
+        pass
 
     def __init_subclass__(cls, embed_model=None, **kwargs):
         super().__init_subclass__(**kwargs)
@@ -386,7 +413,12 @@ class Embedder(ABC):
 
 
 class Storer(ABC):
-    registry = {}
+    registry: ClassVar[dict[str | None, type["Storer"]]] = {}
+
+    @abstractmethod
+    def __init__(self, storage_type: str, db_collection: str) -> None:
+        pass
+
 
     @abstractmethod
     def store_document(self, document_name: str, metadata: str, file_content_hash: str):

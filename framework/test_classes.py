@@ -1,7 +1,8 @@
 from abc import ABC, abstractmethod
+from typing import ClassVar
 
 class Test(ABC):
-    registry = {}
+    registry: ClassVar[dict[str | None, type["Test"]]]  = {}
 
     @abstractmethod
     def test(self):

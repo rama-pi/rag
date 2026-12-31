@@ -4,7 +4,7 @@ from framework.base_classes import Document
 
 class PdfDocument(Document, document_type='pdf'):
     def __init__(self, document_type: str, config: dict):
-        super().__init__(config)
+        super().__init__(document_type, config)
         self.hash = None
         self.metadata = None
 
