@@ -47,10 +47,6 @@ class Document(ABC):
         Document.registry[document_type] = cls
 
     def __init__(self, document_type: str, config: dict) -> None:
-        self.loader = None
-        self.parser = None
-        self.chunker = None
-        self.preprocessor = None
         self.embedders = {}
         self.retrievers = []
         self.pages: list[Page] = []
