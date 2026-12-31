@@ -1,25 +1,29 @@
 from abc import ABC, abstractmethod
 from pathlib import Path
-from typing import ClassVar
+
+from typing import ClassVar, TYPE_CHECKING
+if TYPE_CHECKING:
+    from pdfplumber.display import PageImage
+
 
 class Page():
-    def __init__(self):
+    def __init__(self) -> None:
         self.page_number = 0
         self.width = 0
         self.height = 0
         self.rotation = 0
 
         self.chars: list[dict] = []
-        self.words = []
-        self.lines = []
-        self.paragraphs = []
+        self.words: list[dict] = []
+        self.lines: dict[float, str] = {}
+        self.paragraphs: list[str] = []
         self.text = ""
-        self.chunks = []
-        self.embeddings = []
-        self.images = []
-        self.tables = []
-        self.annotations = []
-        self.metadata = {}
+        self.chunks: list[str]  = []
+        self.embeddings: list[list[float]] = []
+        self.images: list["PageImage"] = []
+        self.tables: list[list[list[str | None]]] = []
+        self.annotations: list[dict] | None = []
+        self.metadata: dict[str, object] = {}
 
 class Model(ABC):
     registry: ClassVar[dict[str | None, type["Model"]]] = {}
