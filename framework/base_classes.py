@@ -9,8 +9,8 @@ if TYPE_CHECKING:
 class Page():
     def __init__(self) -> None:
         self.page_number = 0
-        self.width = 0
-        self.height = 0
+        self.width: int | float = 0
+        self.height: int | float = 0
         self.rotation = 0
 
         self.chars: list[dict] = []
