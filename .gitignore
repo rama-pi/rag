@@ -2,3 +2,10 @@
 __pycache__/
 *.pyc
 *.pyo
+
+# macOS-generated metadata
+.DS_Store
+
+# Vim-generated swap files
+*.swp
+*.swo
